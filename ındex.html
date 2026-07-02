@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Büro Yönetim Sistemi</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root{
+    --sidebar-bg:#16232F;
+    --sidebar-text:#AEB9C4;
+    --sidebar-text-active:#F4F1EA;
+    --sidebar-hover:#1F303F;
+    --bordeaux:#7A2A2A;
+    --bordeaux-dark:#5E1F1F;
+    --gold:#B8935F;
+    --content-bg:#F4F1EA;
+    --card-bg:#FFFFFF;
+    --ink:#1C2B3A;
+    --ink-soft:#3A4A5A;
+    --slate:#6B7680;
+    --line:#E2DBC9;
+    --ok:#3D6B4A; --ok-bg:#E7F0E9;
+    --warn:#B8863B; --warn-bg:#F7EFDD;
+    --danger:#A33131; --danger-bg:#FAEAEA;
+    --danger-dark:#7A1F1F;
+    --font-display:'Source Serif Pro', Georgia, serif;
+    --font-body:'IBM Plex Sans','Segoe UI',Arial,sans-serif;
+    --font-mono:'IBM Plex Mono','Courier New',monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{font-family:var(--font-body);color:var(--ink);background:var(--content-bg);}
+
+  .app{display:flex;min-height:100vh;}
+
+  /* SIDEBAR */
+  .sidebar{
+    width:224px;flex:none;background:var(--sidebar-bg);
+    display:flex;flex-direction:column;padding:22px 0;
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:0 20px 22px 20px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:14px;}
+  .brand .mark{width:32px;height:32px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:700;color:var(--gold);font-size:14px;flex:none;}
+  .brand-text{color:var(--sidebar-text-active);font-family:var(--font-display);font-size:15px;font-weight:600;line-height:1.2;}
+  .brand-sub{color:var(--sidebar-text);font-family:var(--font-mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;}
+
+  .nav-item{
+    display:flex;align-items:center;gap:11px;
+    padding:11px 20px;color:var(--sidebar-text);
+    font-size:13.5px;font-weight:500;cursor:pointer;
+    border-left:3px solid transparent;
+  }
+  .nav-item .ic{width:16px;text-align:center;font-size:14px;}
+  .nav-item:hover{background:var(--sidebar-hover);color:var(--sidebar-text-active);}
+  .nav-item.active{background:var(--sidebar-hover);color:var(--sidebar-text-active);border-left-color:var(--bordeaux);font-weight:600;}
+  .nav-spacer{flex:1;}
+  .nav-footer{padding:14px 20px 0 20px;color:var(--slate);font-size:10.5px;font-family:var(--font-mono);border-top:1px solid rgba(255,255,255,0.08);margin-top:14px;}
+
+  /* MAIN */
+  .main{flex:1;display:flex;flex-direction:column;min-width:0;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:22px 32px;border-bottom:1px solid var(--line);background:var(--card-bg);}
+  .topbar h1{font-family:var(--font-display);font-size:21px;margin:0;color:var(--ink);}
+  .topbar .sub{font-size:12px;color:var(--slate);margin-top:2px;}
+  .content{flex:1;padding:26px 32px 60px 32px;overflow-y:auto;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  button.primary{background:var(--bordeaux);color:#F4F1EA;border:none;font-weight:600;font-size:13.5px;padding:10px 18px;border-radius:6px;cursor:pointer;}
+  button.primary:hover{background:var(--bordeaux-dark);}
+  button.primary:disabled{background:var(--slate);cursor:not-allowed;}
+  button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink-soft);font-weight:600;font-size:12.5px;padding:8px 14px;border-radius:6px;cursor:pointer;}
+  button.ghost:hover{border-color:var(--ink-soft);}
+  button.small-link{background:none;border:none;color:var(--bordeaux);font-weight:600;font-size:12px;cursor:pointer;padding:4px 0;}
+  button.small-link:hover{text-decoration:underline;}
+  .del-btn{background:none;border:none;color:var(--slate);cursor:pointer;font-size:15px;}
+  .del-btn:hover{color:var(--danger);}
+
+  /* Dashboard cards */
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px;}
+  @media(max-width:900px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+  .stat-card{background:var(--card-bg);border:1px solid var(--line);border-radius:8px;padding:16px 18px;}
+  .stat-card .num{font-family:var(--font-display);font-size:28px;color:var(--ink);}
+  .stat-card .lbl{font-size:11.5px;color:var(--slate);text-transform:uppercase;letter-spacing:0.4px;margin-top:2px;}
+  .stat-card.danger .num{color:var(--danger);}
+  .stat-card.warn .num{color:var(--warn);}
+
+  .section-title{font-family:var(--font-display);font-size:16px;margin:0 0 12px 0;color:var(--ink);}
+  .card{background:var(--card-bg);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:22px;}
+
+  /* Forms */
+  label{display:block;font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.3px;color:var(--ink-soft);margin:12px 0 5px 0;}
+  label:first-child{margin-top:0;}
+  input[type=text],input[type=date],input[type=number],input[type=email],select,textarea{
+    width:100%;font-family:var(--font-body);font-size:13.5px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);
+  }
+  textarea{resize:vertical;min-height:70px;line-height:1.5;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px;}
+  @media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+  .search-row{display:flex;gap:10px;margin-bottom:14px;align-items:center;}
+  .search-row input{max-width:280px;}
+
+  /* Table */
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;font-family:var(--font-mono);font-size:10px;letter-spacing:0.5px;text-transform:uppercase;color:var(--slate);border-bottom:1px solid var(--ink);padding:8px 10px;}
+  td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top;}
+  tr.row:hover{background:#FBF9F3;cursor:pointer;}
+  .badge{display:inline-block;font-family:var(--font-mono);font-size:10px;font-weight:600;letter-spacing:0.3px;padding:3px 9px;border-radius:20px;color:#fff;}
+  .badge.ok{background:var(--ok);} .badge.warn{background:var(--warn);} .badge.danger{background:var(--danger);} .badge.overdue{background:var(--danger-dark);}
+  .badge.status-aktif{background:var(--ok);} .badge.status-beklemede{background:var(--warn);} .badge.status-kapali{background:var(--slate);}
+
+  .empty-state{padding:26px 10px;text-align:center;color:var(--slate);font-size:13px;border:1px dashed var(--line);border-radius:6px;}
+
+  /* Detail drawer */
+  .drawer{background:#FBF9F3;border:1px solid var(--line);border-top:none;border-radius:0 0 8px 8px;padding:18px 20px;margin:-14px 0 16px 0;}
+  .drawer-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:20px;}
+  @media(max-width:800px){.drawer-grid{grid-template-columns:1fr;}}
+  .drawer h4{font-family:var(--font-display);font-size:13.5px;margin:0 0 8px 0;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.3px;}
+  .mini-list{list-style:none;margin:0 0 10px 0;padding:0;}
+  .mini-list li{padding:7px 0;border-bottom:1px solid var(--line);font-size:12.5px;}
+  .mini-list li:last-child{border-bottom:none;}
+  .mini-note-date{font-family:var(--font-mono);font-size:10px;color:var(--slate);}
+
+  .output{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:22px 24px;font-family:var(--font-display);font-size:14px;line-height:1.7;color:var(--ink);white-space:pre-wrap;}
+  .output:empty{display:none;}
+  .output-actions{display:flex;gap:8px;margin-top:10px;}
+  .output-actions button{font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.4px;text-transform:uppercase;background:var(--content-bg);border:1px solid var(--line);color:var(--ink-soft);padding:7px 12px;border-radius:5px;cursor:pointer;}
+
+  .loading{font-family:var(--font-mono);font-size:12px;color:var(--slate);margin-top:14px;}
+  .error-box{margin-top:14px;background:var(--danger-bg);border:1px solid var(--danger);color:var(--danger-dark);padding:10px 13px;border-radius:6px;font-size:12.5px;}
+  .disclaimer{margin-top:16px;font-size:11px;color:var(--slate);border-top:1px solid var(--line);padding-top:10px;line-height:1.6;}
+  .disclaimer strong{color:var(--bordeaux-dark);}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="mark">B</div>
+      <div>
+        <div class="brand-text">Büro Sistemi</div>
+        <div class="brand-sub">Dosya &middot; Müvekkil &middot; Süre</div>
+      </div>
+    </div>
+    <div class="nav-item active" data-view="dashboard"><span class="ic">&#9679;</span> Genel Bakış</div>
+    <div class="nav-item" data-view="clients"><span class="ic">&#9679;</span> Müvekkiller</div>
+    <div class="nav-item" data-view="cases"><span class="ic">&#9679;</span> Dosyalar</div>
+    <div class="nav-item" data-view="deadlines"><span class="ic">&#9679;</span> Süreler</div>
+    <div class="nav-item" data-view="docgen"><span class="ic">&#9679;</span> Belge Oluştur</div>
+    <div class="nav-item" data-view="defense"><span class="ic">&#9679;</span> Savunma Hazırla</div>
+    <div class="nav-item" data-view="correspondence"><span class="ic">&#9679;</span> Yazışma Asistanı</div>
+    <div class="nav-item" data-view="settings"><span class="ic">&#9679;</span> Ayarlar</div>
+    <div class="nav-spacer"></div>
+    <div class="nav-footer" id="todayDate"></div>
+  </aside>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="topbar"><div><h1>Genel Bakış</h1><div class="sub">Büronun anlık durumu</div></div></div>
+      <div class="content">
+        <div class="stat-grid" id="statGrid"></div>
+        <h2 class="section-title">Yaklaşan Süreler</h2>
+        <div class="card" id="dashDeadlines"></div>
+        <h2 class="section-title">Son Eklenen Dosyalar</h2>
+        <div class="card" id="dashCases"></div>
+      </div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="view" id="view-clients">
+      <div class="topbar"><div><h1>Müvekkiller</h1><div class="sub">Tüm müvekkil kayıtları</div></div></div>
+      <div class="content">
+        <div class="card">
+          <h2 class="section-title">Vekaletnameden Otomatik Müvekkil Ekle</h2>
+          <p style="font-size:12.5px;color:var(--slate);margin:0 0 10px 0;">Vekaletnameyi yükleyin, sistem müvekkil bilgilerini otomatik çıkarsın — kaydetmeden önce kontrol edip düzeltebilirsiniz.</p>
+          <input type="file" id="autoVekaletFile" accept=".pdf,.jpg,.jpeg,.png,.docx" onchange="handleAutoVekalet(event)">
+          <div class="loading" id="autoVekaletLoading" style="display:none;">Vekaletname okunuyor ve bilgiler çıkarılıyor…</div>
+          <div class="error-box" id="autoVekaletError" style="display:none;"></div>
+          <div id="autoVekaletPreview" style="display:none;margin-top:14px;">
+            <div class="grid2">
+              <div><label>Ad Soyad / Unvan</label><input type="text" id="avAd"></div>
+              <div><label>TC Kimlik / Vergi No</label><input type="text" id="avTc"></div>
+            </div>
+            <div class="grid2">
+              <div><label>Telefon</label><input type="text" id="avTel"></div>
+              <div><label>Adres</label><input type="text" id="avAdres"></div>
+            </div>
+            <button class="primary" onclick="confirmAutoVekaletClient()">Müvekkil Olarak Kaydet</button>
+            <button class="ghost" onclick="cancelAutoVekalet()">Vazgeç</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Yeni Müvekkil Ekle</h2>
+          <div class="grid2">
+            <div><label>Ad Soyad / Unvan</label><input type="text" id="clAd"></div>
+            <div><label>TC Kimlik / Vergi No</label><input type="text" id="clTc"></div>
+          </div>
+          <div class="grid2">
+            <div><label>Telefon</label><input type="text" id="clTel"></div>
+            <div><label>E-posta</label><input type="email" id="clEmail"></div>
+          </div>
+          <label>Adres</label><input type="text" id="clAdres">
+          <label>Not</label><textarea id="clNot"></textarea>
+          <label>Vekaletname (PDF veya görsel, opsiyonel)</label>
+          <input type="file" id="clVekalet" accept=".pdf,.jpg,.jpeg,.png">
+          <button class="primary" onclick="addClient()">Müvekkil Ekle</button>
+        </div>
+        <div class="search-row"><input type="text" id="clientSearch" placeholder="Müvekkil ara..." oninput="renderClients()"></div>
+        <input type="file" id="vekaletRowInput" accept=".pdf,.jpg,.jpeg,.png" style="display:none;" onchange="handleVekaletRowUpload(event)">
+        <div id="clientListArea"></div>
+      </div>
+    </div>
+
+    <!-- CASES -->
+    <div class="view" id="view-cases">
+      <div class="topbar"><div><h1>Dosyalar</h1><div class="sub">Tüm dava/icra/danışmanlık dosyaları</div></div></div>
+      <div class="content">
+        <div class="card">
+          <h2 class="section-title">Yeni Dosya Aç</h2>
+          <div class="grid3">
+            <div><label>Dosya / Esas No</label><input type="text" id="caDosyaNo" placeholder="2026/145 E."></div>
+            <div><label>Müvekkil</label><select id="caClient"></select></div>
+            <div><label>Dosya Türü</label>
+              <select id="caTur">
+                <option>Dava</option><option>İcra Takibi</option><option>Danışmanlık</option><option>Sözleşme</option><option>Diğer</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid3">
+            <div><label>Mahkeme / İcra Müdürlüğü</label><input type="text" id="caMahkeme"></div>
+            <div><label>Karşı Taraf</label><input type="text" id="caKarsiTaraf"></div>
+            <div><label>Açılış Tarihi</label><input type="date" id="caTarih"></div>
+          </div>
+          <label>Açıklama</label><textarea id="caAciklama"></textarea>
+          <button class="primary" onclick="addCase()">Dosya Aç</button>
+        </div>
+        <div class="search-row">
+          <input type="text" id="caseSearch" placeholder="Dosya ara..." oninput="renderCases()">
+          <select id="caseFilterStatus" onchange="renderCases()">
+            <option value="">Tüm Durumlar</option><option value="Aktif">Aktif</option><option value="Beklemede">Beklemede</option><option value="Kapalı">Kapalı</option>
+          </select>
+        </div>
+        <div id="caseListArea"></div>
+      </div>
+    </div>
+
+    <!-- DEADLINES -->
+    <div class="view" id="view-deadlines">
+      <div class="topbar"><div><h1>Süreler</h1><div class="sub">Tüm dosyalardaki süreler tek listede</div></div></div>
+      <div class="content">
+        <div class="card">
+          <h2 class="section-title">Süre Ekle</h2>
+          <div class="grid3">
+            <div><label>Dosya</label><select id="dlCase"></select></div>
+            <div><label>Süre Türü</label>
+              <select id="dlTuru" onchange="onDlTuruChange()">
+                <option value="İtiraz" data-gun="7">İtiraz (7 gün)</option>
+                <option value="Cevap Süresi" data-gun="14">Cevap Süresi (14 gün)</option>
+                <option value="İstinaf" data-gun="14">İstinaf (14 gün)</option>
+                <option value="Temyiz" data-gun="14">Temyiz (14 gün)</option>
+                <option value="Diğer" data-gun="">Diğer (manuel)</option>
+              </select>
+            </div>
+            <div><label>Başlangıç Tarihi</label><input type="date" id="dlBaslangic"></div>
+          </div>
+          <div class="grid2">
+            <div><label>Süre (gün)</label><input type="number" id="dlGun" min="1" value="7"></div>
+            <div><label>Not</label><input type="text" id="dlNot"></div>
+          </div>
+          <button class="primary" onclick="addDeadline()">Süre Ekle</button>
+        </div>
+        <div id="deadlineListArea"></div>
+      </div>
+    </div>
+
+    <!-- DOC GEN -->
+    <div class="view" id="view-docgen">
+      <div class="topbar"><div><h1>Belge Oluştur</h1><div class="sub">Taslak belge üret, isterseniz bir dosyaya kaydedin</div></div></div>
+      <div class="content">
+        <div class="card">
+          <div class="grid2">
+            <div><label>Belge Türü</label>
+              <select id="docType">
+                <option value="dava">Dava Dilekçesi</option>
+                <option value="cevap">Cevap Dilekçesi</option>
+                <option value="ihtar">İhtarname</option>
+                <option value="sozlesme">Sözleşme (İskelet)</option>
+                <option value="aym">Anayasa Mahkemesi Bireysel Başvurusu</option>
+                <option value="tazminat">Tazminat Komisyonu Başvurusu</option>
+              </select>
+            </div>
+            <div><label>Bağlanacak Dosya (opsiyonel)</label><select id="docCaseLink"><option value="">— Bağlama —</option></select></div>
+          </div>
+          <div id="docFields"></div>
+          <button class="primary" onclick="generateDoc()">Belgeyi Oluştur</button>
+          <div class="output" id="docOutput"></div>
+          <div class="output-actions" id="docActions" style="display:none;">
+            <button onclick="copyText('docOutput')">Kopyala</button>
+            <button onclick="downloadText('docOutput','belge.txt')">İndir (.txt)</button>
+            <button onclick="saveDocToCase()">Dosyaya Kaydet</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEFENSE -->
+    <div class="view" id="view-defense">
+      <div class="topbar"><div><h1>Savunma Hazırla</h1><div class="sub">Karşı tarafın belgesini yükleyin, iddialara karşı taslak cevap/savunma hazırlansın</div></div></div>
+      <div class="content">
+        <div class="card">
+          <label>Karşı Tarafın Belgesi/Belgeleri (.txt, .docx veya .pdf — birden fazla seçebilirsiniz)</label>
+          <input type="file" id="defFile" accept=".txt,.docx,.pdf" multiple onchange="handleDefenseFile(event)">
+          <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap;">
+            <button class="ghost" onclick="connectLocalFolder()">Bilgisayardan Klasör Bağla</button>
+            <button class="ghost" onclick="connectGoogleDrive()">Google Drive'dan Ekle</button>
+          </div>
+          <div id="folderFilesArea"></div>
+          <div class="loading" id="defExtractLoading" style="display:none;">Belge(ler) okunuyor…</div>
+          <div class="error-box" id="defExtractError" style="display:none;"></div>
+
+          <div id="defFilesList"></div>
+
+          <div id="defExtractedWrap" style="display:none;">
+            <div class="grid2">
+              <div><label>Bağlanacak Dosya (opsiyonel)</label><select id="defCaseLink"><option value="">— Bağlama —</option></select></div>
+              <div><label>Ek Talimat (opsiyonel)</label><input type="text" id="defInstruction" placeholder="Örn: zamanaşımı itirazını da ekle"></div>
+            </div>
+
+            <button class="primary" id="defBtn" onclick="generateDefense()">Savunma Taslağı Oluştur</button>
+            <div class="loading" id="defLoading" style="display:none;">Taslak hazırlanıyor…</div>
+            <div class="error-box" id="defError" style="display:none;"></div>
+            <div class="output" id="defOutput"></div>
+            <div class="output-actions" id="defActions" style="display:none;">
+              <button onclick="copyText('defOutput')">Kopyala</button>
+              <button onclick="downloadText('defOutput','savunma.txt')">İndir (.txt)</button>
+              <button onclick="saveDefenseToCase()">Dosyaya Kaydet</button>
+            </div>
+            <div class="disclaimer"><strong>Önemli:</strong> Bu, yüklenen belge(lere) dayalı otomatik bir taslaktır; hukuki strateji, doğruluk ve eksiksizlik kontrolü tamamen size aittir. Süre, yetki ve usul itirazlarını mutlaka kendiniz teyit edin.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CORRESPONDENCE -->
+    <div class="view" id="view-correspondence">
+      <div class="topbar"><div><h1>Yazışma Asistanı</h1><div class="sub">Maddelerden profesyonel taslak üret</div></div></div>
+      <div class="content">
+        <div class="card">
+          <div class="grid2">
+            <div><label>Müvekkil</label><select id="cClientLink" onchange="onClientLinkChange()"><option value="">— Seç —</option></select></div>
+            <div><label>Konu</label><input type="text" id="cKonu"></div>
+          </div>
+          <label>Ton</label>
+          <select id="cTon"><option value="resmi">Resmi / Kurumsal</option><option value="samimi">Nazik / Sıcak</option><option value="kisa">Kısa ve Net</option></select>
+          <label>Ana Noktalar</label>
+          <textarea id="cMaddeler" placeholder="- Duruşma 14 Temmuz 2026'ya ertelendi&#10;- Belgelerin bir örneğini bir hafta içinde iletmesi gerekiyor"></textarea>
+          <button class="primary" id="cBtn" onclick="generateCorrespondence()">Taslak Oluştur</button>
+          <div class="loading" id="cLoading" style="display:none;">Taslak hazırlanıyor…</div>
+          <div class="error-box" id="cError" style="display:none;"></div>
+          <div class="output" id="cOutput"></div>
+          <div class="output-actions" id="cActions" style="display:none;"><button onclick="copyText('cOutput')">Kopyala</button></div>
+          <div class="disclaimer"><strong>Not:</strong> Bu metin yapay zeka tarafından üretilmiştir, hukuki görüş içermez. Göndermeden önce mutlaka kontrol edin.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="view" id="view-settings">
+      <div class="topbar"><div><h1>Ayarlar</h1><div class="sub">Google Drive bağlantısı için kimlik bilgileri</div></div></div>
+      <div class="content">
+        <div class="card">
+          <h2 class="section-title">Yapay Zeka Bağlantısı (Anthropic API)</h2>
+          <p style="font-size:12.5px;color:var(--slate);line-height:1.6;">
+            Bu program bağımsız çalıştığı için (Claude.ai dışında), Yazışma Asistanı, Savunma Hazırla ve Vekaletnameden Otomatik Müvekkil özelliklerinin çalışması için kendi Anthropic API anahtarınız gerekiyor:<br>
+            1. <a href="https://console.anthropic.com/" target="_blank" rel="noopener">console.anthropic.com</a> adresinden hesap oluşturun (veya giriş yapın) ve hesaba kredi yükleyin.<br>
+            2. "API Keys" bölümünden yeni bir anahtar oluşturun.<br>
+            3. Anahtarı aşağıya yapıştırıp kaydedin.<br>
+            <strong>Not:</strong> Anahtar yalnızca bu bilgisayardaki tarayıcınızda saklanır, başka hiçbir yere gönderilmez. Yine de bu bilgisayarı başkalarıyla paylaşıyorsanız dikkatli olun.
+          </p>
+          <label>Anthropic API Anahtarı</label>
+          <input type="text" id="setAnthropicKey" placeholder="sk-ant-...">
+          <button class="primary" onclick="saveSettingsUI()">Tüm Ayarları Kaydet</button>
+          <span id="settingsSaved" style="display:none;color:var(--ok);font-size:12.5px;margin-left:10px;">Kaydedildi.</span>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Google Drive Bağlantısı</h2>
+          <p style="font-size:12.5px;color:var(--slate);line-height:1.6;">
+            Drive'dan belge ekleyebilmek için Google'ın kendi kimlik bilgilerine ihtiyaç var. Bunlar sizin Google hesabınıza özeldir, tek seferlik kurulur:<br>
+            1. <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a>'da bir proje oluşturun.<br>
+            2. "API'ler ve Hizmetler &rarr; Kimlik Bilgileri" bölümünden bir <strong>OAuth İstemci Kimliği</strong> (Web uygulaması türünde) ve bir <strong>API Anahtarı</strong> oluşturun.<br>
+            3. OAuth istemcisinin "Yetkili JavaScript Kaynakları" alanına bu sayfayı açtığınız adresi ekleyin.<br>
+            4. "Google Drive API" ve "Google Picker API"yi projede etkinleştirin.<br>
+            5. Aşağıya yapıştırıp kaydedin.
+          </p>
+          <label>Google OAuth İstemci Kimliği (Client ID)</label>
+          <input type="text" id="setClientId" placeholder="xxxxxxxx.apps.googleusercontent.com">
+          <label>Google API Anahtarı (API Key)</label>
+          <input type="text" id="setApiKey" placeholder="AIzaSy...">
+          <button class="primary" onclick="saveSettingsUI()">Tüm Ayarları Kaydet</button>
+          <span id="settingsSaved2" style="display:none;color:var(--ok);font-size:12.5px;margin-left:10px;">Kaydedildi.</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+document.getElementById('todayDate').textContent = new Date().toLocaleDateString('tr-TR',{day:'2-digit',month:'long',year:'numeric'});
+
+// ---------- NAV ----------
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById('view-'+item.dataset.view).classList.add('active');
+    if(item.dataset.view==='dashboard') renderDashboard();
+    if(item.dataset.view==='settings') initSettingsView();
+  });
+});
+
+// ---------- STORAGE ----------
+let clients = [];
+let cases = [];
+let deadlines = [];
+
+async function loadAll(){
+  try{ const v = localStorage.getItem('clients-v1'); clients = v ? JSON.parse(v) : []; }catch(e){ clients=[]; }
+  try{ const v = localStorage.getItem('cases-v1'); cases = v ? JSON.parse(v) : []; }catch(e){ cases=[]; }
+  try{ const v = localStorage.getItem('deadlines-v1'); deadlines = v ? JSON.parse(v) : []; }catch(e){ deadlines=[]; }
+  refreshAllUI();
+}
+async function saveClients(){ try{ localStorage.setItem('clients-v1', JSON.stringify(clients)); }catch(e){ console.error(e); alert('Kayıt hatası: tarayıcı depolama alanı dolu olabilir.'); } }
+async function saveCases(){ try{ localStorage.setItem('cases-v1', JSON.stringify(cases)); }catch(e){ console.error(e); alert('Kayıt hatası: tarayıcı depolama alanı dolu olabilir.'); } }
+async function saveDeadlines(){ try{ localStorage.setItem('deadlines-v1', JSON.stringify(deadlines)); }catch(e){ console.error(e); } }
+
+function refreshAllUI(){
+  populateClientSelects();
+  populateCaseSelects();
+  renderClients();
+  renderCases();
+  renderDeadlines();
+  renderDashboard();
+}
+
+function escapeHtml(str){ const d=document.createElement('div'); d.textContent=str||''; return d.innerHTML; }
+function uid(){ return Date.now()+Math.floor(Math.random()*1000); }
+
+// ---------- CLIENTS ----------
+function readFileAsDataURL(file){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ---------- VEKALETNAMEDEN OTOMATİK MÜVEKKİL ÇIKARMA ----------
+async function extractClientInfoFromVekalet(file, dataUrl){
+  const ext = file.name.split('.').pop().toLowerCase();
+  let content;
+  if(ext === 'docx'){
+    const arrayBuffer = await file.arrayBuffer();
+    const result = await mammoth.extractRawText({arrayBuffer});
+    content = [{type:'text', text: 'Aşağıdaki vekaletname metninden müvekkil (vekalet veren) bilgilerini çıkar:\n\n' + result.value}];
+  } else if(ext === 'pdf'){
+    const base64 = dataUrl.split(',')[1];
+    content = [
+      {type:'document', source:{type:'base64', media_type:'application/pdf', data: base64}},
+      {type:'text', text:'Bu vekaletname belgesinden müvekkil (vekalet veren) bilgilerini çıkar.'}
+    ];
+  } else if(['jpg','jpeg','png'].includes(ext)){
+    const mediaType = ext === 'png' ? 'image/png' : 'image/jpeg';
+    const base64 = dataUrl.split(',')[1];
+    content = [
+      {type:'image', source:{type:'base64', media_type: mediaType, data: base64}},
+      {type:'text', text:'Bu vekaletname belgesinden müvekkil (vekalet veren) bilgilerini çıkar.'}
+    ];
+  } else {
+    throw new Error('Desteklenmeyen dosya türü.');
+  }
+
+  const systemPrompt = `Sen bir hukuk bürosu asistanısın. Sana bir vekaletname belgesi verilecek. Bu belgeden VEKALET VEREN (müvekkil) kişinin bilgilerini çıkar ve SADECE aşağıdaki JSON formatında döndür, başka hiçbir açıklama, markdown işareti veya metin ekleme:
+{"ad": "...", "tc": "...", "adres": "...", "telefon": "..."}
+Bilgi bulunamayan alanlar için boş string "" kullan. Vekaleti alan avukatın bilgilerini değil, vekaleti VEREN kişinin (müvekkilin) bilgilerini çıkar.`;
+
+  const text = await callClaude(systemPrompt, content, 500);
+  const clean = text.replace(/```json|```/g,'').trim();
+  return JSON.parse(clean);
+}
+
+let pendingVekalet = null;
+async function handleAutoVekalet(evt){
+  const file = evt.target.files[0];
+  if(!file) return;
+  const loading = document.getElementById('autoVekaletLoading');
+  const errorBox = document.getElementById('autoVekaletError');
+  const preview = document.getElementById('autoVekaletPreview');
+  loading.style.display='block'; errorBox.style.display='none'; preview.style.display='none';
+  try{
+    const dataUrl = await readFileAsDataURL(file);
+    pendingVekalet = {name: file.name, dataUrl, uploadedAt: new Date().toISOString()};
+    const info = await extractClientInfoFromVekalet(file, dataUrl);
+    document.getElementById('avAd').value = info.ad || '';
+    document.getElementById('avTc').value = info.tc || '';
+    document.getElementById('avAdres').value = info.adres || '';
+    document.getElementById('avTel').value = info.telefon || '';
+    preview.style.display='block';
+  }catch(e){
+    pendingVekalet = pendingVekalet || null;
+    if(e.needsApiKey){
+      errorBox.textContent = 'Bilgiler otomatik çıkarılamadı: önce Ayarlar sekmesinden Anthropic API anahtarınızı girip kaydedin. Vekaletname yine de eklendi, bilgileri manuel girip kaydedebilirsiniz.';
+    } else {
+      errorBox.textContent = 'Bilgiler otomatik çıkarılamadı (' + e.message + '). Vekaletname yine de eklendi, bilgileri manuel girip kaydedebilirsiniz.';
+    }
+    errorBox.style.display='block';
+    document.getElementById('avAd').value=''; document.getElementById('avTc').value='';
+    document.getElementById('avAdres').value=''; document.getElementById('avTel').value='';
+    preview.style.display='block';
+  }finally{
+    loading.style.display='none';
+  }
+  evt.target.value = '';
+}
+function confirmAutoVekaletClient(){
+  const ad = document.getElementById('avAd').value.trim();
+  if(!ad){ alert('Ad Soyad zorunludur.'); return; }
+  clients.push({
+    id: uid(), ad,
+    tc: document.getElementById('avTc').value.trim(),
+    tel: document.getElementById('avTel').value.trim(),
+    email: '',
+    adres: document.getElementById('avAdres').value.trim(),
+    not: 'Vekaletnameden otomatik oluşturuldu — bilgileri kontrol edin.',
+    vekalet: pendingVekalet,
+    createdAt: new Date().toISOString()
+  });
+  saveClients();
+  populateClientSelects(); renderClients(); renderDashboard();
+  document.getElementById('autoVekaletPreview').style.display='none';
+  document.getElementById('autoVekaletError').style.display='none';
+  pendingVekalet = null;
+  alert('Müvekkil kaydedildi.');
+}
+function cancelAutoVekalet(){
+  pendingVekalet = null;
+  document.getElementById('autoVekaletPreview').style.display='none';
+  document.getElementById('autoVekaletError').style.display='none';
+}
+async function addClient(){
+  const ad = document.getElementById('clAd').value.trim();
+  if(!ad){ alert('Ad Soyad / Unvan zorunludur.'); return; }
+  const vekaletInput = document.getElementById('clVekalet');
+  let vekalet = null;
+  if(vekaletInput.files[0]){
+    try{
+      const dataUrl = await readFileAsDataURL(vekaletInput.files[0]);
+      vekalet = {name: vekaletInput.files[0].name, dataUrl, uploadedAt: new Date().toISOString()};
+    }catch(e){
+      alert('Vekaletname yüklenemedi: ' + e.message);
+    }
+  }
+  clients.push({
+    id: uid(), ad,
+    tc: document.getElementById('clTc').value.trim(),
+    tel: document.getElementById('clTel').value.trim(),
+    email: document.getElementById('clEmail').value.trim(),
+    adres: document.getElementById('clAdres').value.trim(),
+    not: document.getElementById('clNot').value.trim(),
+    vekalet,
+    createdAt: new Date().toISOString()
+  });
+  saveClients();
+  ['clAd','clTc','clTel','clEmail','clAdres','clNot'].forEach(id=>document.getElementById(id).value='');
+  vekaletInput.value = '';
+  populateClientSelects();
+  renderClients();
+  renderDashboard();
+}
+let vekaletTargetClientId = null;
+function triggerVekaletUpload(clientId){
+  vekaletTargetClientId = clientId;
+  document.getElementById('vekaletRowInput').click();
+}
+async function handleVekaletRowUpload(evt){
+  const file = evt.target.files[0];
+  if(!file || vekaletTargetClientId === null) return;
+  try{
+    const dataUrl = await readFileAsDataURL(file);
+    const c = clients.find(x=>x.id===vekaletTargetClientId);
+    if(c){
+      c.vekalet = {name: file.name, dataUrl, uploadedAt: new Date().toISOString()};
+      saveClients();
+      renderClients();
+    }
+  }catch(e){
+    alert('Vekaletname yüklenemedi: ' + e.message);
+  }
+  evt.target.value = '';
+  vekaletTargetClientId = null;
+}
+function viewVekalet(clientId){
+  const c = clients.find(x=>x.id===clientId);
+  if(c && c.vekalet){
+    const w = window.open();
+    w.document.write('<title>' + c.vekalet.name + '</title><iframe src="' + c.vekalet.dataUrl + '" style="position:fixed;top:0;left:0;width:100%;height:100%;border:none;"></iframe>');
+  }
+}
+function removeVekalet(clientId){
+  if(!confirm('Vekaletnameyi kaldırmak istediğinize emin misiniz?')) return;
+  const c = clients.find(x=>x.id===clientId);
+  if(c){ c.vekalet = null; saveClients(); renderClients(); }
+}
+function deleteClient(id){
+  if(!confirm('Bu müvekkili silmek istediğinize emin misiniz? Bağlı dosyalar silinmez ama müvekkil bağlantısı kaybolur.')) return;
+  clients = clients.filter(c=>c.id!==id);
+  saveClients(); populateClientSelects(); renderClients(); renderCases(); renderDashboard();
+}
+function renderClients(){
+  const area = document.getElementById('clientListArea');
+  const q = (document.getElementById('clientSearch').value||'').toLowerCase();
+  const filtered = clients.filter(c=> c.ad.toLowerCase().includes(q) || (c.tel||'').includes(q));
+  if(filtered.length===0){ area.innerHTML = '<div class="empty-state">Kayıt yok. Yukarıdan müvekkil ekleyin.</div>'; return; }
+  let rows='';
+  filtered.forEach(c=>{
+    const caseCount = cases.filter(k=>k.clientId===c.id).length;
+    const vekaletCell = c.vekalet
+      ? `<button class="small-link" onclick="viewVekalet(${c.id})">Görüntüle</button> &middot; <button class="small-link" onclick="removeVekalet(${c.id})" style="color:var(--danger);">Kaldır</button>`
+      : `<button class="ghost" onclick="triggerVekaletUpload(${c.id})">Yükle</button>`;
+    rows += `<tr class="row"><td><strong>${escapeHtml(c.ad)}</strong>${c.not?'<br><span style="color:var(--slate);font-size:12px;">'+escapeHtml(c.not)+'</span>':''}</td>
+      <td>${escapeHtml(c.tel||'—')}</td><td>${escapeHtml(c.email||'—')}</td>
+      <td>${caseCount} dosya</td>
+      <td>${vekaletCell}</td>
+      <td><button class="del-btn" onclick="deleteClient(${c.id})">✕</button></td></tr>`;
+  });
+  area.innerHTML = `<table><thead><tr><th>Müvekkil</th><th>Telefon</th><th>E-posta</th><th>Dosyalar</th><th>Vekaletname</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+function populateClientSelects(){
+  const opts = '<option value="">— Seç —</option>' + clients.map(c=>`<option value="${c.id}">${escapeHtml(c.ad)}</option>`).join('');
+  document.getElementById('caClient').innerHTML = clients.map(c=>`<option value="${c.id}">${escapeHtml(c.ad)}</option>`).join('') || '<option value="">Önce müvekkil ekleyin</option>';
+  document.getElementById('cClientLink').innerHTML = opts;
+}
+
+// ---------- CASES ----------
+function addCase(){
+  const dosyaNo = document.getElementById('caDosyaNo').value.trim();
+  const clientId = document.getElementById('caClient').value;
+  if(!dosyaNo || !clientId){ alert('Dosya No ve Müvekkil zorunludur.'); return; }
+  cases.push({
+    id: uid(), dosyaNo, clientId: Number(clientId)||clientId,
+    tur: document.getElementById('caTur').value,
+    mahkeme: document.getElementById('caMahkeme').value.trim(),
+    karsiTaraf: document.getElementById('caKarsiTaraf').value.trim(),
+    tarih: document.getElementById('caTarih').value,
+    aciklama: document.getElementById('caAciklama').value.trim(),
+    durum: 'Aktif',
+    notlar: [], belgeler: [],
+    createdAt: new Date().toISOString()
+  });
+  saveCases();
+  ['caDosyaNo','caMahkeme','caKarsiTaraf','caTarih','caAciklama'].forEach(id=>document.getElementById(id).value='');
+  populateCaseSelects(); renderCases(); renderDashboard();
+}
+function deleteCase(id){
+  if(!confirm('Bu dosyayı silmek istediğinize emin misiniz? Bağlı süreler de silinecek.')) return;
+  cases = cases.filter(c=>c.id!==id);
+  deadlines = deadlines.filter(d=>d.caseId!==id);
+  saveCases(); saveDeadlines(); populateCaseSelects(); renderCases(); renderDeadlines(); renderDashboard();
+}
+function setCaseStatus(id, durum){
+  const c = cases.find(x=>x.id===id); if(!c) return;
+  c.durum = durum; saveCases(); renderCases(); renderDashboard();
+}
+function clientName(clientId){
+  const c = clients.find(x=>x.id===clientId || String(x.id)===String(clientId));
+  return c? c.ad : '—';
+}
+let openCaseId = null;
+function toggleCaseDetail(id){
+  openCaseId = (openCaseId===id) ? null : id;
+  renderCases();
+}
+function addCaseNote(caseId){
+  const input = document.getElementById('noteInput-'+caseId);
+  const text = input.value.trim();
+  if(!text) return;
+  const c = cases.find(x=>x.id===caseId);
+  c.notlar.push({id:uid(), tarih:new Date().toISOString(), metin:text});
+  saveCases(); renderCases();
+}
+function renderCases(){
+  const area = document.getElementById('caseListArea');
+  const q = (document.getElementById('caseSearch').value||'').toLowerCase();
+  const statusFilter = document.getElementById('caseFilterStatus').value;
+  let filtered = cases.filter(c=> c.dosyaNo.toLowerCase().includes(q) || clientName(c.clientId).toLowerCase().includes(q));
+  if(statusFilter) filtered = filtered.filter(c=>c.durum===statusFilter);
+  if(filtered.length===0){ area.innerHTML = '<div class="empty-state">Kayıt yok.</div>'; return; }
+
+  let html = '<table><thead><tr><th>Dosya No</th><th>Müvekkil</th><th>Tür</th><th>Karşı Taraf</th><th>Durum</th><th></th></tr></thead><tbody>';
+  filtered.forEach(c=>{
+    html += `<tr class="row" onclick="toggleCaseDetail(${c.id})">
+      <td><strong>${escapeHtml(c.dosyaNo)}</strong></td>
+      <td>${escapeHtml(clientName(c.clientId))}</td>
+      <td>${escapeHtml(c.tur)}</td>
+      <td>${escapeHtml(c.karsiTaraf||'—')}</td>
+      <td><span class="badge status-${c.durum==='Aktif'?'aktif':c.durum==='Beklemede'?'beklemede':'kapali'}">${c.durum}</span></td>
+      <td><button class="del-btn" onclick="event.stopPropagation(); deleteCase(${c.id})">✕</button></td>
+    </tr>`;
+    if(openCaseId===c.id){
+      const caseDeadlines = deadlines.filter(d=>d.caseId===c.id);
+      html += `<tr><td colspan="6" style="padding:0;border-bottom:none;">
+        <div class="drawer">
+          <div class="drawer-grid">
+            <div>
+              <h4>Açıklama</h4>
+              <p style="font-size:13px;color:var(--ink-soft);">${escapeHtml(c.aciklama||'—')}</p>
+              <h4>Notlar</h4>
+              <ul class="mini-list">
+                ${c.notlar.length? c.notlar.map(n=>`<li><span class="mini-note-date">${new Date(n.tarih).toLocaleDateString('tr-TR')}</span> — ${escapeHtml(n.metin)}</li>`).join('') : '<li style="color:var(--slate);">Not yok</li>'}
+              </ul>
+              <div style="display:flex;gap:8px;">
+                <input type="text" id="noteInput-${c.id}" placeholder="Not ekle..." style="flex:1;">
+                <button class="ghost" onclick="addCaseNote(${c.id})">Ekle</button>
+              </div>
+              <h4 style="margin-top:16px;">Belgeler</h4>
+              <ul class="mini-list">
+                ${c.belgeler.length? c.belgeler.map(b=>`<li><span class="mini-note-date">${new Date(b.tarih).toLocaleDateString('tr-TR')}</span> — ${escapeHtml(b.tur)}</li>`).join('') : '<li style="color:var(--slate);">Belge yok</li>'}
+              </ul>
+            </div>
+            <div>
+              <h4>Süreler</h4>
+              <ul class="mini-list">
+                ${caseDeadlines.length? caseDeadlines.map(d=>{
+                  const kalan = daysRemaining(d.bitis);
+                  const cls = kalan<0?'overdue':kalan<=3?'danger':kalan<=7?'warn':'ok';
+                  const txt = kalan<0?'Süre geçti':kalan+' gün';
+                  return `<li>${escapeHtml(d.sureTuru)} <span class="badge ${cls}" style="margin-left:6px;">${txt}</span><br><span class="mini-note-date">${new Date(d.bitis).toLocaleDateString('tr-TR')}</span></li>`;
+                }).join('') : '<li style="color:var(--slate);">Süre yok</li>'}
+              </ul>
+              <h4 style="margin-top:16px;">Durum</h4>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="ghost" onclick="setCaseStatus(${c.id},'Aktif')">Aktif</button>
+                <button class="ghost" onclick="setCaseStatus(${c.id},'Beklemede')">Beklemede</button>
+                <button class="ghost" onclick="setCaseStatus(${c.id},'Kapalı')">Kapalı</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </td></tr>`;
+    }
+  });
+  html += '</tbody></table>';
+  area.innerHTML = html;
+}
+function populateCaseSelects(){
+  const opts = cases.map(c=>`<option value="${c.id}">${escapeHtml(c.dosyaNo)} — ${escapeHtml(clientName(c.clientId))}</option>`).join('');
+  document.getElementById('dlCase').innerHTML = opts || '<option value="">Önce dosya açın</option>';
+  document.getElementById('docCaseLink').innerHTML = '<option value="">— Bağlama —</option>' + opts;
+  document.getElementById('defCaseLink').innerHTML = '<option value="">— Bağlama —</option>' + opts;
+}
+
+// ---------- DEADLINES ----------
+function onDlTuruChange(){
+  const sel = document.getElementById('dlTuru');
+  const gun = sel.options[sel.selectedIndex].getAttribute('data-gun');
+  document.getElementById('dlGun').value = gun || '';
+}
+function daysRemaining(bitisStr){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const bitis = new Date(bitisStr);
+  return Math.round((bitis-today)/(1000*60*60*24));
+}
+function addDeadline(){
+  const caseId = document.getElementById('dlCase').value;
+  const baslangic = document.getElementById('dlBaslangic').value;
+  const gun = parseInt(document.getElementById('dlGun').value,10);
+  if(!caseId || !baslangic || !gun){ alert('Dosya, başlangıç tarihi ve süre (gün) zorunludur.'); return; }
+  const bitis = new Date(baslangic); bitis.setDate(bitis.getDate()+gun);
+  deadlines.push({
+    id: uid(), caseId: Number(caseId)||caseId,
+    sureTuru: document.getElementById('dlTuru').value,
+    baslangic, gun, bitis: bitis.toISOString().slice(0,10),
+    not: document.getElementById('dlNot').value.trim()
+  });
+  saveDeadlines();
+  document.getElementById('dlBaslangic').value=''; document.getElementById('dlNot').value='';
+  renderDeadlines(); renderDashboard();
+}
+function deleteDeadline(id){
+  deadlines = deadlines.filter(d=>d.id!==id);
+  saveDeadlines(); renderDeadlines(); renderDashboard();
+}
+function caseLabel(caseId){
+  const c = cases.find(x=>x.id===caseId || String(x.id)===String(caseId));
+  return c? c.dosyaNo+' — '+clientName(c.clientId) : '—';
+}
+function renderDeadlines(){
+  const area = document.getElementById('deadlineListArea');
+  if(deadlines.length===0){ area.innerHTML = '<div class="empty-state">Süre kaydı yok.</div>'; return; }
+  const sorted = [...deadlines].sort((a,b)=> new Date(a.bitis)-new Date(b.bitis));
+  let rows='';
+  sorted.forEach(d=>{
+    const kalan = daysRemaining(d.bitis);
+    const cls = kalan<0?'overdue':kalan<=3?'danger':kalan<=7?'warn':'ok';
+    const txt = kalan<0?'Süre geçti':kalan+' gün';
+    rows += `<tr><td><strong>${escapeHtml(caseLabel(d.caseId))}</strong>${d.not?'<br><span style="color:var(--slate);font-size:12px;">'+escapeHtml(d.not)+'</span>':''}</td>
+      <td>${escapeHtml(d.sureTuru)}</td><td>${new Date(d.bitis).toLocaleDateString('tr-TR')}</td>
+      <td><span class="badge ${cls}">${txt}</span></td>
+      <td><button class="del-btn" onclick="deleteDeadline(${d.id})">✕</button></td></tr>`;
+  });
+  area.innerHTML = `<div class="card"><table><thead><tr><th>Dosya</th><th>Süre Türü</th><th>Son Tarih</th><th>Durum</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+// ---------- DASHBOARD ----------
+function renderDashboard(){
+  const activeCases = cases.filter(c=>c.durum==='Aktif').length;
+  const upcoming = deadlines.filter(d=>{ const k=daysRemaining(d.bitis); return k>=0 && k<=7; }).length;
+  const overdue = deadlines.filter(d=> daysRemaining(d.bitis)<0).length;
+  document.getElementById('statGrid').innerHTML = `
+    <div class="stat-card"><div class="num">${cases.length}</div><div class="lbl">Toplam Dosya</div></div>
+    <div class="stat-card"><div class="num">${activeCases}</div><div class="lbl">Aktif Dosya</div></div>
+    <div class="stat-card warn"><div class="num">${upcoming}</div><div class="lbl">7 Gün İçinde Dolacak</div></div>
+    <div class="stat-card danger"><div class="num">${overdue}</div><div class="lbl">Süresi Geçmiş</div></div>`;
+
+  const sorted = [...deadlines].sort((a,b)=> new Date(a.bitis)-new Date(b.bitis)).slice(0,6);
+  const dd = document.getElementById('dashDeadlines');
+  if(sorted.length===0){ dd.innerHTML = '<div class="empty-state">Süre kaydı yok.</div>'; }
+  else{
+    dd.innerHTML = sorted.map(d=>{
+      const kalan = daysRemaining(d.bitis);
+      const cls = kalan<0?'overdue':kalan<=3?'danger':kalan<=7?'warn':'ok';
+      const txt = kalan<0?'Süre geçti':kalan+' gün';
+      return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;">
+        <span>${escapeHtml(caseLabel(d.caseId))} — ${escapeHtml(d.sureTuru)}</span>
+        <span class="badge ${cls}">${txt}</span></div>`;
+    }).join('');
+  }
+
+  const recentCases = [...cases].sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt)).slice(0,5);
+  const dc = document.getElementById('dashCases');
+  if(recentCases.length===0){ dc.innerHTML = '<div class="empty-state">Henüz dosya yok.</div>'; }
+  else{
+    dc.innerHTML = recentCases.map(c=>`<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;">
+      <span><strong>${escapeHtml(c.dosyaNo)}</strong> — ${escapeHtml(clientName(c.clientId))}</span>
+      <span class="badge status-${c.durum==='Aktif'?'aktif':c.durum==='Beklemede'?'beklemede':'kapali'}">${c.durum}</span></div>`).join('');
+  }
+}
+
+// ---------- DOC GENERATOR ----------
+const fieldDefs = {
+  dava: [
+    {id:'mahkeme',label:'Mahkeme Adı',type:'text'},
+    {id:'davaciAd',label:'Davacı (Ad Soyad / Unvan)',type:'text'},
+    {id:'davaciAdres',label:'Davacı Adresi',type:'text'},
+    {id:'davaliAd',label:'Davalı (Ad Soyad / Unvan)',type:'text'},
+    {id:'davaliAdres',label:'Davalı Adresi',type:'text'},
+    {id:'konu',label:'Dava Konusu',type:'text'},
+    {id:'deger',label:'Dava Değeri',type:'text'},
+    {id:'aciklama',label:'Olay Açıklaması',type:'textarea'},
+    {id:'hukukiSebep',label:'Hukuki Sebepler',type:'textarea'},
+    {id:'deliller',label:'Deliller',type:'textarea'},
+    {id:'istem',label:'Sonuç ve İstem',type:'textarea'}
+  ],
+  cevap: [
+    {id:'mahkeme',label:'Mahkeme Adı ve Esas No',type:'text'},
+    {id:'davaliAd',label:'Cevap Veren (Davalı)',type:'text'},
+    {id:'davaciAd',label:'Davacı',type:'text'},
+    {id:'aciklama',label:'Cevap Açıklamaları',type:'textarea'},
+    {id:'deliller',label:'Deliller',type:'textarea'},
+    {id:'istem',label:'Sonuç ve İstem',type:'textarea'}
+  ],
+  ihtar: [
+    {id:'kesideci',label:'İhtar Eden (Keşideci)',type:'text'},
+    {id:'kesideciAdres',label:'Keşideci Adresi',type:'text'},
+    {id:'muhatap',label:'Muhatap',type:'text'},
+    {id:'muhatapAdres',label:'Muhatap Adresi',type:'text'},
+    {id:'konu',label:'Konu',type:'text'},
+    {id:'aciklama',label:'Açıklama',type:'textarea'},
+    {id:'talep',label:'İhtar Olunan Husus / Talep',type:'textarea'},
+    {id:'sure',label:'Süre',type:'text'}
+  ],
+  sozlesme: [
+    {id:'taraf1',label:'Taraf 1',type:'text'},
+    {id:'taraf2',label:'Taraf 2',type:'text'},
+    {id:'konu',label:'Sözleşme Konusu',type:'text'},
+    {id:'sure',label:'Süre',type:'text'},
+    {id:'bedel',label:'Bedel / Ödeme Koşulları',type:'text'},
+    {id:'ozelSartlar',label:'Özel Şartlar',type:'textarea'}
+  ],
+  aym: [
+    {id:'basvurucuAd',label:'Başvurucu (Ad Soyad / TC)',type:'text'},
+    {id:'basvurucuAdres',label:'Başvurucu Adresi',type:'text'},
+    {id:'vekil',label:'Vekili (varsa)',type:'text'},
+    {id:'ihlalEdilenHak',label:'İhlal Edildiği İddia Edilen Hak/Özgürlük',type:'text'},
+    {id:'konu',label:'Başvuru Konusu',type:'text'},
+    {id:'olaylar',label:'Olaylar / Açıklamalar',type:'textarea'},
+    {id:'ictihukukYollari',label:'Tüketilen İç Hukuk Yolları',type:'textarea'},
+    {id:'hukukiDayanak',label:'Hukuki Dayanak (İlgili Anayasa Maddeleri)',type:'textarea'},
+    {id:'talep',label:'Talep / Giderim',type:'textarea'},
+    {id:'ekler',label:'Ekler',type:'textarea'}
+  ],
+  tazminat: [
+    {id:'basvuranAd',label:'Başvuran (Ad Soyad / TC)',type:'text'},
+    {id:'basvuranAdres',label:'Başvuran Adresi',type:'text'},
+    {id:'vekil',label:'Vekili (varsa)',type:'text'},
+    {id:'basvuruKonusu',label:'Başvuru Konusu',type:'text', ph:'Örn: Yargılamanın makul sürede sonuçlandırılmaması'},
+    {id:'ilgiliDosya',label:'İlgili Dava/Dosya Bilgisi',type:'text', ph:'Mahkeme, esas no'},
+    {id:'magduriyetAciklama',label:'Mağduriyetin Açıklanması',type:'textarea'},
+    {id:'talepEdilenTazminat',label:'Talep Edilen Tazminat Tutarı',type:'text'},
+    {id:'deliller',label:'Deliller / Ekler',type:'textarea'}
+  ]
+};
+function renderDocFields(){
+  const type = document.getElementById('docType').value;
+  const container = document.getElementById('docFields');
+  container.innerHTML='';
+  fieldDefs[type].forEach(f=>{
+    const label=document.createElement('label'); label.textContent=f.label;
+    const input=document.createElement(f.type==='textarea'?'textarea':'input');
+    if(f.type!=='textarea') input.type='text';
+    input.id='df_'+f.id;
+    if(f.ph) input.placeholder = f.ph;
+    container.appendChild(label); container.appendChild(input);
+  });
+}
+document.getElementById('docType').addEventListener('change', renderDocFields);
+renderDocFields();
+function val(id){ const el=document.getElementById('df_'+id); return el?(el.value.trim()||'[belirtilmedi]'):'[belirtilmedi]'; }
+let lastGeneratedType = '';
+function generateDoc(){
+  const type = document.getElementById('docType').value;
+  lastGeneratedType = type;
+  const today = new Date().toLocaleDateString('tr-TR');
+  let text='';
+  if(type==='dava'){
+    text=`${val('mahkeme').toUpperCase()} SAYIN HAKİMLİĞİ'NE\n\nDAVACI       : ${val('davaciAd')}\nADRES        : ${val('davaciAdres')}\n\nDAVALI       : ${val('davaliAd')}\nADRES        : ${val('davaliAdres')}\n\nKONU         : ${val('konu')}\nDAVA DEĞERİ  : ${val('deger')}\n\nAÇIKLAMALAR:\n${val('aciklama')}\n\nHUKUKİ SEBEPLER:\n${val('hukukiSebep')}\n\nDELİLLER:\n${val('deliller')}\n\nSONUÇ VE İSTEM:\n${val('istem')}\n\nSaygılarımla,\n${today}\n\nDavacı Vekili\n[Ad Soyad / Avukat]`;
+  } else if(type==='cevap'){
+    text=`${val('mahkeme').toUpperCase()} SAYIN HAKİMLİĞİ'NE\n\nCEVAP VEREN (DAVALI) : ${val('davaliAd')}\nDAVACI                : ${val('davaciAd')}\n\nCEVAPLARIMIZ:\n${val('aciklama')}\n\nDELİLLER:\n${val('deliller')}\n\nSONUÇ VE İSTEM:\n${val('istem')}\n\nSaygılarımla,\n${today}\n\nDavalı Vekili\n[Ad Soyad / Avukat]`;
+  } else if(type==='ihtar'){
+    text=`İHTARNAME\n\nİHTAR EDEN (KEŞİDECİ) : ${val('kesideci')}\nADRES                  : ${val('kesideciAdres')}\n\nMUHATAP                : ${val('muhatap')}\nADRES                  : ${val('muhatapAdres')}\n\nKONU: ${val('konu')}\n\nAÇIKLAMA:\n${val('aciklama')}\n\nİHTAR OLUNAN HUSUS:\n${val('talep')}\n\nYukarıda belirtilen hususun ${val('sure')} yerine getirilmesi, aksi halde yasal yollara başvurulacağı ihtar olunur.\n\n${today}\n\nİhtar Eden\n[Ad Soyad / İmza]`;
+  } else if(type==='sozlesme'){
+    text=`SÖZLEŞME\n\nTARAF 1 : ${val('taraf1')}\nTARAF 2 : ${val('taraf2')}\n\nKONU    : ${val('konu')}\nSÜRE    : ${val('sure')}\nBEDEL   : ${val('bedel')}\n\nÖZEL ŞARTLAR:\n${val('ozelSartlar')}\n\nİşbu sözleşme taraflarca okunup anlaşılarak ${today} tarihinde imza altına alınmıştır.\n\nTARAF 1                                    TARAF 2\n[İmza]                                      [İmza]`;
+  } else if(type==='aym'){
+    text=`ANAYASA MAHKEMESİ BAŞKANLIĞI'NA\n(Bireysel Başvuru Formu Ekinde Sunulmak Üzere)\n\nBAŞVURUCU   : ${val('basvurucuAd')}\nADRES        : ${val('basvurucuAdres')}\nVEKİLİ       : ${val('vekil')}\n\nİHLAL EDİLDİĞİ İDDİA EDİLEN HAK/ÖZGÜRLÜK:\n${val('ihlalEdilenHak')}\n\nBAŞVURU KONUSU:\n${val('konu')}\n\nOLAYLAR VE AÇIKLAMALAR:\n${val('olaylar')}\n\nTÜKETİLEN İÇ HUKUK YOLLARI:\n${val('ictihukukYollari')}\n\nHUKUKİ DAYANAK:\n${val('hukukiDayanak')}\n\nTALEP VE GİDERİM:\n${val('talep')}\n\nEKLER:\n${val('ekler')}\n\nSaygılarımla,\n${today}\n\nBaşvurucu / Vekili\n[Ad Soyad / İmza]`;
+  } else if(type==='tazminat'){
+    text=`TÜRKİYE İNSAN HAKLARI TAZMİNAT KOMİSYONU BAŞKANLIĞI'NA\n\nBAŞVURAN     : ${val('basvuranAd')}\nADRES        : ${val('basvuranAdres')}\nVEKİLİ       : ${val('vekil')}\n\nBAŞVURU KONUSU:\n${val('basvuruKonusu')}\n\nİLGİLİ DAVA/DOSYA BİLGİSİ:\n${val('ilgiliDosya')}\n\nMAĞDURİYETİN AÇIKLANMASI:\n${val('magduriyetAciklama')}\n\nTALEP EDİLEN TAZMİNAT TUTARI:\n${val('talepEdilenTazminat')}\n\nDELİLLER / EKLER:\n${val('deliller')}\n\nYukarıda açıklanan nedenlerle, 6384 sayılı Kanun kapsamında mağduriyetimin giderilmesini ve belirtilen tazminatın tarafıma ödenmesine karar verilmesini saygılarımla arz ve talep ederim.\n\n${today}\n\nBaşvuran / Vekili\n[Ad Soyad / İmza]`;
+  }
+  document.getElementById('docOutput').textContent = text;
+  document.getElementById('docActions').style.display='flex';
+}
+function saveDocToCase(){
+  const caseId = document.getElementById('docCaseLink').value;
+  if(!caseId){ alert('Lütfen bağlanacak bir dosya seçin.'); return; }
+  const c = cases.find(x=> String(x.id)===String(caseId));
+  if(!c) return;
+  const typeLabels = {dava:'Dava Dilekçesi',cevap:'Cevap Dilekçesi',ihtar:'İhtarname',sozlesme:'Sözleşme',aym:'Anayasa Mahkemesi Bireysel Başvurusu',tazminat:'Tazminat Komisyonu Başvurusu'};
+  c.belgeler.push({id:uid(), tur: typeLabels[lastGeneratedType]||'Belge', tarih: new Date().toISOString(), metin: document.getElementById('docOutput').textContent});
+  saveCases();
+  alert('Belge dosyaya kaydedildi.');
+}
+function copyText(id){
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(el.textContent).then(()=>{});
+}
+function downloadText(id, filename){
+  const el = document.getElementById(id);
+  const blob = new Blob([el.textContent], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download=filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+// ---------- AYARLAR ----------
+async function loadSettings(){
+  try{ const v = localStorage.getItem('settings-v1'); return v ? JSON.parse(v) : {}; }
+  catch(e){ return {}; }
+}
+async function saveSettingsUI(){
+  const googleClientId = document.getElementById('setClientId').value.trim();
+  const googleApiKey = document.getElementById('setApiKey').value.trim();
+  const anthropicApiKey = document.getElementById('setAnthropicKey').value.trim();
+  try{
+    localStorage.setItem('settings-v1', JSON.stringify({googleClientId, googleApiKey, anthropicApiKey}));
+    [document.getElementById('settingsSaved'), document.getElementById('settingsSaved2')].forEach(el=>{
+      if(!el) return;
+      el.style.display='inline';
+      setTimeout(()=>{el.style.display='none';}, 2000);
+    });
+  }catch(e){ alert('Kaydedilemedi: ' + e.message); }
+}
+async function initSettingsView(){
+  const s = await loadSettings();
+  document.getElementById('setClientId').value = s.googleClientId || '';
+  document.getElementById('setApiKey').value = s.googleApiKey || '';
+  document.getElementById('setAnthropicKey').value = s.anthropicApiKey || '';
+}
+
+// ---------- BİLGİSAYARDAN KLASÖR BAĞLA ----------
+let currentFolderEntries = [];
+async function connectLocalFolder(){
+  if(!window.showDirectoryPicker){
+    alert('Tarayıcınız bu özelliği desteklemiyor. Lütfen güncel bir Chrome veya Edge kullanın.');
+    return;
+  }
+  try{
+    const dirHandle = await window.showDirectoryPicker();
+    const entries = [];
+    for await (const [name, handle] of dirHandle.entries()){
+      if(handle.kind === 'file' && /\.(txt|docx|pdf)$/i.test(name)){
+        entries.push({name, handle});
+      }
+    }
+    renderFolderFiles(entries);
+  }catch(e){
+    if(e.name !== 'AbortError') alert('Klasöre erişilemedi: ' + e.message);
+  }
+}
+function renderFolderFiles(entries){
+  currentFolderEntries = entries;
+  const area = document.getElementById('folderFilesArea');
+  if(entries.length === 0){
+    area.innerHTML = '<div class="empty-state">Klasörde desteklenen dosya bulunamadı (.txt, .docx, .pdf).</div>';
+    return;
+  }
+  area.innerHTML = '<div class="card" style="margin-top:0;margin-bottom:14px;"><h4 style="margin-top:0;">Klasördeki Dosyalar</h4>' +
+    entries.map((e,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;">
+      <span>${escapeHtml(e.name)}</span><button class="ghost" onclick="addFolderFile(${i})">Ekle</button></div>`).join('') + '</div>';
+}
+async function addFolderFile(index){
+  const entry = currentFolderEntries[index];
+  if(!entry) return;
+  try{
+    const file = await entry.handle.getFile();
+    const text = await extractFileText(file);
+    defenseFiles.push({id: uid(), name: file.name, text: text.trim()});
+    renderDefenseFiles();
+  }catch(e){
+    alert('"' + entry.name + '" eklenemedi: ' + e.message);
+  }
+}
+
+// ---------- GOOGLE DRIVE'DAN EKLE ----------
+function ensureGoogleScripts(){
+  return new Promise((resolve)=>{
+    let toLoad = 0;
+    function done(){ toLoad--; if(toLoad<=0) resolve(); }
+    if(!window.google || !window.google.accounts){
+      toLoad++;
+      const s1 = document.createElement('script'); s1.src='https://accounts.google.com/gsi/client'; s1.onload=done; s1.onerror=done; document.head.appendChild(s1);
+    }
+    if(!window.gapi){
+      toLoad++;
+      const s2 = document.createElement('script'); s2.src='https://apis.google.com/js/api.js'; s2.onload=done; s2.onerror=done; document.head.appendChild(s2);
+    }
+    if(toLoad===0) resolve();
+  });
+}
+async function driveFileToLocalText(fileId, mimeType, name, accessToken){
+  if(mimeType.startsWith('application/vnd.google-apps')){
+    const url = `https://www.googleapis.com/drive/v3/files/${fileId}/export?mimeType=text/plain`;
+    const res = await fetch(url, {headers:{Authorization:'Bearer '+accessToken}});
+    if(!res.ok) throw new Error('Drive belgesi dışa aktarılamadı');
+    const text = await res.text();
+    return {name: name + '.txt', text};
+  } else {
+    const url = `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`;
+    const res = await fetch(url, {headers:{Authorization:'Bearer '+accessToken}});
+    if(!res.ok) throw new Error('Drive dosyası indirilemedi');
+    const blob = await res.blob();
+    const file = new File([blob], name, {type: mimeType});
+    const text = await extractFileText(file);
+    return {name, text};
+  }
+}
+function openGooglePicker(apiKey, accessToken){
+  gapi.load('picker', ()=>{
+    const view = new google.picker.DocsView().setIncludeFolders(true);
+    const picker = new google.picker.PickerBuilder()
+      .addView(view)
+      .setOAuthToken(accessToken)
+      .setDeveloperKey(apiKey)
+      .setCallback(async (data)=>{
+        if(data.action === google.picker.Action.PICKED){
+          for(const doc of data.docs){
+            try{
+              const result = await driveFileToLocalText(doc.id, doc.mimeType, doc.name, accessToken);
+              defenseFiles.push({id: uid(), name: result.name, text: result.text.trim()});
+            }catch(e){
+              alert('"' + doc.name + '" eklenemedi: ' + e.message);
+            }
+          }
+          renderDefenseFiles();
+        }
+      })
+      .build();
+    picker.setVisible(true);
+  });
+}
+async function connectGoogleDrive(){
+  const settings = await loadSettings();
+  if(!settings.googleClientId || !settings.googleApiKey){
+    alert('Önce Ayarlar sekmesinden Google Client ID ve API Key bilgilerinizi girip kaydedin.');
+    document.querySelector('.nav-item[data-view="settings"]').click();
+    return;
+  }
+  await ensureGoogleScripts();
+  if(!window.google || !google.accounts){
+    alert('Google bağlantı betikleri yüklenemedi. İnternet bağlantınızı kontrol edin.');
+    return;
+  }
+  const tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: settings.googleClientId,
+    scope: 'https://www.googleapis.com/auth/drive.readonly',
+    callback: (resp)=>{
+      if(resp.error){ alert('Google yetkilendirme başarısız: ' + resp.error); return; }
+      openGooglePicker(settings.googleApiKey, resp.access_token);
+    }
+  });
+  tokenClient.requestAccessToken();
+}
+
+async function callClaude(system, content, maxTokens){
+  const settings = await loadSettings();
+  if(!settings.anthropicApiKey){
+    const err = new Error('Önce Ayarlar sekmesinden Anthropic API anahtarınızı girip kaydedin.');
+    err.needsApiKey = true;
+    throw err;
+  }
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": settings.anthropicApiKey,
+      "anthropic-version": "2023-06-01",
+      "anthropic-dangerous-direct-browser-access": "true"
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: maxTokens || 1000,
+      system: system,
+      messages: [{ role: "user", content: content }]
+    })
+  });
+  if(!response.ok){
+    let detail = '';
+    try{ const errJson = await response.json(); detail = errJson.error && errJson.error.message ? errJson.error.message : ''; }catch(e){}
+    throw new Error('API isteği başarısız oldu (' + response.status + ')' + (detail ? ': ' + detail : ''));
+  }
+  const data = await response.json();
+  return (data.content || []).map(i => i.type === 'text' ? i.text : '').filter(Boolean).join('\n');
+}
+
+// ---------- SAVUNMA HAZIRLA (dosya işleme) ----------
+if(window.pdfjsLib){
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+async function extractFileText(file){
+  const ext = file.name.split('.').pop().toLowerCase();
+  if(ext === 'txt'){
+    return await file.text();
+  } else if(ext === 'docx'){
+    const arrayBuffer = await file.arrayBuffer();
+    const result = await mammoth.extractRawText({arrayBuffer});
+    return result.value;
+  } else if(ext === 'pdf'){
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+    let text = '';
+    for(let i=1; i<=pdf.numPages; i++){
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      text += content.items.map(it=>it.str).join(' ') + '\n\n';
+    }
+    return text;
+  } else {
+    throw new Error('Desteklenmeyen dosya türü. Lütfen .txt, .docx veya .pdf yükleyin.');
+  }
+}
+let defenseFiles = []; // {id, name, text}
+
+async function handleDefenseFile(evt){
+  const files = Array.from(evt.target.files || []);
+  if(files.length === 0) return;
+  const loading = document.getElementById('defExtractLoading');
+  const errorBox = document.getElementById('defExtractError');
+  loading.style.display='block'; errorBox.style.display='none';
+
+  for(const file of files){
+    try{
+      const text = await extractFileText(file);
+      defenseFiles.push({id: uid(), name: file.name, text: text.trim()});
+    }catch(e){
+      errorBox.textContent = '"' + file.name + '" okunamadı: ' + e.message;
+      errorBox.style.display='block';
+    }
+  }
+  loading.style.display='none';
+  evt.target.value = ''; // aynı dosyayı tekrar seçebilmek için sıfırla
+  renderDefenseFiles();
+}
+function removeDefenseFile(id){
+  defenseFiles = defenseFiles.filter(f=>f.id!==id);
+  renderDefenseFiles();
+}
+function updateDefenseFileText(id, value){
+  const f = defenseFiles.find(x=>x.id===id);
+  if(f) f.text = value;
+}
+function renderDefenseFiles(){
+  const list = document.getElementById('defFilesList');
+  const wrap = document.getElementById('defExtractedWrap');
+  if(defenseFiles.length === 0){
+    list.innerHTML = '';
+    wrap.style.display = 'none';
+    return;
+  }
+  list.innerHTML = defenseFiles.map(f => `
+    <div class="card" style="margin-top:12px;margin-bottom:0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:13px;">${escapeHtml(f.name)}</strong>
+        <button class="del-btn" onclick="removeDefenseFile(${f.id})" title="Kaldır">✕</button>
+      </div>
+      <label style="margin-top:0;">Çıkarılan Metin <span style="text-transform:none;font-weight:400;color:var(--slate);">(gerekirse düzeltin)</span></label>
+      <textarea style="min-height:110px;" oninput="updateDefenseFileText(${f.id}, this.value)">${escapeHtml(f.text)}</textarea>
+    </div>
+  `).join('');
+  wrap.style.display = 'block';
+}
+let lastDefenseText = '';
+async function generateDefense(){
+  if(defenseFiles.length === 0){ alert('Önce en az bir belge yükleyin.'); return; }
+  const sourceText = defenseFiles.map(f => `=== Belge: ${f.name} ===\n${f.text}`).join('\n\n');
+  const instruction = document.getElementById('defInstruction').value.trim();
+
+  const btn = document.getElementById('defBtn');
+  const loading = document.getElementById('defLoading');
+  const errorBox = document.getElementById('defError');
+  const output = document.getElementById('defOutput');
+  const actions = document.getElementById('defActions');
+  btn.disabled=true; loading.style.display='block'; errorBox.style.display='none'; output.textContent=''; actions.style.display='none';
+
+  const systemPrompt = `Sen bir hukuk bürosunda çalışan, savunma/cevap dilekçesi taslağı hazırlayan bir asistansın. Sana karşı tarafın dilekçesi veya iddia içeren bir ya da birden fazla belge verilecek (her biri "=== Belge: ... ===" başlığıyla ayrılmıştır). Bu belgelerdeki iddialara karşı, Türk usul hukukuna uygun resmi bir CEVAP/SAVUNMA DİLEKÇESİ taslağı hazırla:
+- Belgelerdeki her ana iddiayı ayrı ayrı ele al ve karşı argüman/itiraz yapısı kur.
+- Birden fazla belge varsa aralarındaki tutarsızlıkları veya birbirini tamamlayan noktaları da dikkate al.
+- Usul itirazları için (yetki, süre, husumet, zamanaşımı vb.) yer bırak, kesin iddiada bulunma, "[avukat tarafından değerlendirilecek]" gibi placeholder kullan.
+- HUKUKİ SEBEPLER ve SONUÇ VE İSTEM bölümlerini ekle, ama kesin hukuki görüş beyan etme.
+- Bilmediğin veya belgede yer almayan bilgiler için (mahkeme adı, esas no, taraf adresleri vb.) [belirtilmedi] placeholder kullan.
+- Bu sadece bir taslaktır; nihai hukuki değerlendirme ve strateji tamamen avukata aittir. Sadece dilekçe metnini döndür, başka açıklama ekleme.`;
+
+  const userPrompt = `KARŞI TARAFIN BELGE(LER)İ:\n${sourceText}\n\nEK TALİMAT: ${instruction || 'Yok'}`;
+
+  try{
+    const text = await callClaude(systemPrompt, [{type:'text', text: userPrompt}], 2000);
+    lastDefenseText = text;
+    output.textContent = text || 'Taslak oluşturulamadı, tekrar deneyin.';
+    actions.style.display='flex';
+  }catch(e){
+    if(e.needsApiKey){
+      errorBox.textContent = e.message;
+      errorBox.style.display='block';
+    } else {
+      errorBox.textContent = 'Sorun oluştu: ' + e.message;
+      errorBox.style.display='block';
+    }
+  }finally{
+    btn.disabled=false; loading.style.display='none';
+  }
+}
+function saveDefenseToCase(){
+  const caseId = document.getElementById('defCaseLink').value;
+  if(!caseId){ alert('Lütfen bağlanacak bir dosya seçin.'); return; }
+  const c = cases.find(x=> String(x.id)===String(caseId));
+  if(!c) return;
+  c.belgeler.push({id:uid(), tur:'Savunma / Cevap Taslağı', tarih:new Date().toISOString(), metin: document.getElementById('defOutput').textContent});
+  saveCases();
+  alert('Savunma taslağı dosyaya kaydedildi.');
+}
+
+// ---------- CORRESPONDENCE ----------
+function onClientLinkChange(){}
+async function generateCorrespondence(){
+  const clientId = document.getElementById('cClientLink').value;
+  const alici = clientId ? clientName(Number(clientId)) : '';
+  const konu = document.getElementById('cKonu').value.trim();
+  const ton = document.getElementById('cTon').value;
+  const maddeler = document.getElementById('cMaddeler').value.trim();
+  if(!maddeler){ alert('Lütfen anlatılacak ana noktaları girin.'); return; }
+
+  const btn = document.getElementById('cBtn');
+  const loading = document.getElementById('cLoading');
+  const errorBox = document.getElementById('cError');
+  const output = document.getElementById('cOutput');
+  const actions = document.getElementById('cActions');
+  btn.disabled=true; loading.style.display='block'; errorBox.style.display='none'; output.textContent=''; actions.style.display='none';
+
+  const tonAciklama = {resmi:'resmi ve kurumsal', samimi:'nazik, sıcak ama profesyonel', kisa:'kısa, net ve doğrudan'}[ton];
+  const systemPrompt = `Sen bir hukuk bürosunda çalışan, müvekkil yazışmaları hazırlayan bir asistansın. Sana verilen maddeleri, Türkçe, ${tonAciklama} bir tonda, profesyonel bir e-posta/yazışma taslağına dönüştür. Hukuki görüş, kesin bilgi veya taahhüt içeren ifadeler ekleme; sadece verilen maddeleri düzenli bir yazışma haline getir. Sadece yazışma metnini döndür, başka açıklama ekleme.`;
+  const userPrompt = `Alıcı: ${alici||'belirtilmedi'}\nKonu: ${konu||'belirtilmedi'}\nAna noktalar:\n${maddeler}`;
+
+  try{
+    const text = await callClaude(systemPrompt, [{type:'text', text: userPrompt}], 1000);
+    output.textContent = text || 'Taslak oluşturulamadı, tekrar deneyin.';
+    actions.style.display='flex';
+  }catch(e){
+    errorBox.textContent = e.needsApiKey ? e.message : ('Sorun oluştu: ' + e.message);
+    errorBox.style.display='block';
+  }finally{
+    btn.disabled=false; loading.style.display='none';
+  }
+}
+
+loadAll();
+</script>
+</body>
+</html>
