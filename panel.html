@@ -1,0 +1,1591 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Av. İbrahim Halil Yıldız | Lead Merkezi</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #eef3f7;
+      --ink: #17202a;
+      --muted: #64707d;
+      --line: #d8dee6;
+      --navy: #19324d;
+      --teal: #0f766e;
+      --green: #1f7a4d;
+      --amber: #9a5b05;
+      --red: #a43e3e;
+      --blue: #2f5f9f;
+      --shadow: 0 12px 28px rgba(23, 32, 42, 0.08);
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      min-height: 38px;
+      padding: 8px 12px;
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+    }
+
+    button:hover {
+      border-color: #aeb8c5;
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    button.danger {
+      color: var(--red);
+      border-color: rgba(164, 62, 62, 0.35);
+    }
+
+    button.ghost {
+      background: transparent;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      min-height: 40px;
+      padding: 9px 10px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(47, 95, 159, 0.13);
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .app {
+      min-height: 100vh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      padding: 14px 22px;
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 290px;
+    }
+
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 17px;
+      line-height: 1.2;
+    }
+
+    .brand span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .brand .office-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      color: var(--navy);
+      letter-spacing: 0;
+      line-height: 1.05;
+    }
+
+    .contact-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex: 1 1 520px;
+      flex-wrap: wrap;
+    }
+
+    .contact-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f7fbff;
+      color: #24384d;
+      font-size: 12px;
+      font-weight: 750;
+      line-height: 1.25;
+      text-decoration: none;
+    }
+
+    .contact-pill.address {
+      max-width: 540px;
+    }
+
+    .contact-pill.map {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #ffffff;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 22px;
+      border-bottom: 1px solid var(--line);
+      background: #ffffff;
+      overflow-x: auto;
+    }
+
+    .tab {
+      flex: 0 0 auto;
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .tab.active {
+      color: var(--navy);
+      background: var(--surface-2);
+      border-color: var(--line);
+    }
+
+    main {
+      padding: 18px 22px 38px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      min-height: 94px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 30px;
+      margin-top: 8px;
+      line-height: 1;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(320px, 420px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .wide-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(320px, 0.75fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-header h2,
+    .panel-header h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .panel-header small {
+      display: block;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    .checkline {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .checkline input {
+      width: 18px;
+      min-height: 18px;
+      margin-top: 1px;
+      flex: 0 0 auto;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      width: auto;
+      min-width: 170px;
+    }
+
+    .lead-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .lead-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.4fr) 112px 132px 118px;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .lead-row:hover,
+    .lead-row.selected {
+      border-color: rgba(47, 95, 159, 0.7);
+      background: #f7fbff;
+    }
+
+    .lead-main strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.25;
+    }
+
+    .lead-main span,
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .score {
+      display: inline-grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      font-weight: 850;
+      border: 4px solid var(--line);
+      background: #ffffff;
+    }
+
+    .score.hot {
+      border-color: rgba(31, 122, 77, 0.85);
+      color: var(--green);
+    }
+
+    .score.warm {
+      border-color: rgba(154, 91, 5, 0.8);
+      color: var(--amber);
+    }
+
+    .score.cold {
+      border-color: rgba(100, 112, 125, 0.55);
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 26px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--surface-2);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .badge.hot {
+      background: #eaf7f0;
+      color: var(--green);
+    }
+
+    .badge.warm {
+      background: #fff3dd;
+      color: var(--amber);
+    }
+
+    .badge.risk {
+      background: #faeaea;
+      color: var(--red);
+    }
+
+    .badge.blue {
+      background: #eaf1fb;
+      color: var(--blue);
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(118px, 1fr));
+      gap: 10px;
+    }
+
+    .pipe-col {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      min-height: 150px;
+      background: #fbfcfd;
+      overflow: hidden;
+    }
+
+    .pipe-head {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 850;
+      color: var(--muted);
+      background: #ffffff;
+    }
+
+    .pipe-item {
+      margin: 8px;
+      padding: 9px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+
+    .pipe-item strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .pipe-item span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .key-values {
+      display: grid;
+      gap: 10px;
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 9px;
+      font-size: 14px;
+    }
+
+    .kv span {
+      color: var(--muted);
+    }
+
+    .message-box {
+      min-height: 180px;
+      white-space: pre-wrap;
+      background: #fbfcfd;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      line-height: 1.5;
+    }
+
+    .question-list,
+    .document-list,
+    .idea-list,
+    .timeline {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .question-list li,
+    .document-list li,
+    .idea,
+    .timeline li {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px;
+      background: #ffffff;
+    }
+
+    .document-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    .document-list span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .idea {
+      display: grid;
+      gap: 6px;
+    }
+
+    .idea strong {
+      line-height: 1.3;
+    }
+
+    .idea span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .empty {
+      min-height: 240px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+      padding: 28px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--ink);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      max-width: min(360px, calc(100vw - 36px));
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mini-chart {
+      display: grid;
+      gap: 10px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 120px minmax(80px, 1fr) 36px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      background: var(--teal);
+      border-radius: inherit;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .note {
+      border-left: 4px solid var(--blue);
+      background: #f4f8fd;
+      padding: 12px;
+      border-radius: 8px;
+      line-height: 1.45;
+      color: #24384d;
+    }
+
+    @media (max-width: 1100px) {
+      .stats-grid,
+      .settings-grid {
+        grid-template-columns: repeat(2, minmax(150px, 1fr));
+      }
+
+      .split,
+      .wide-split,
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pipeline {
+        grid-template-columns: repeat(3, minmax(140px, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .brand,
+      .contact-strip,
+      .top-actions {
+        width: 100%;
+      }
+
+      .contact-strip {
+        justify-content: flex-start;
+      }
+
+      .contact-pill {
+        width: 100%;
+      }
+
+      main,
+      .tabs,
+      .topbar {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .stats-grid,
+      .settings-grid,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .lead-row {
+        grid-template-columns: 1fr;
+      }
+
+      .pipeline {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar input,
+      .toolbar select {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">İH</div>
+        <div>
+          <strong class="office-name">Av. İbrahim Halil Yıldız</strong>
+          <span>Lead Merkezi · Potansiyel müşteri sistemi</span>
+        </div>
+      </div>
+      <div class="contact-strip" aria-label="İletişim bilgileri">
+        <a class="contact-pill" href="tel:+905336529075">Tel: 0533 652 90 75</a>
+        <a class="contact-pill" href="mailto:av.ibrahimhalilyildiz@hotmail.com">E-posta: av.ibrahimhalilyildiz@hotmail.com</a>
+        <span class="contact-pill address">Adres: Lise 1. Sok. M. Güneş Apt. No: 1 Yenişehir / Diyarbakır</span>
+        <a class="contact-pill map" href="https://www.google.com/maps/search/?api=1&amp;query=Lise%201.%20Sok.%20M.%20G%C3%BCne%C5%9F%20Apt.%20No%3A%201%20Yeni%C5%9Fehir%20Diyarbak%C4%B1r" target="_blank" rel="noopener">Konum</a>
+      </div>
+      <div class="top-actions">
+        <button id="exportBtn">CSV indir</button>
+        <button id="seedBtn">Örnek veriyi yenile</button>
+        <button id="clearBtn" class="danger">Tümünü temizle</button>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Bölümler">
+      <button class="tab active" data-tab="dashboard">Panel</button>
+      <button class="tab" data-tab="leads">Adaylar</button>
+      <button class="tab" data-tab="followup">Takip</button>
+      <button class="tab" data-tab="content">İçerik</button>
+      <button class="tab" data-tab="rules">Kurallar</button>
+    </nav>
+
+    <main>
+      <section id="dashboard" class="view active">
+        <div class="stats-grid">
+          <div class="stat">
+            <span>Toplam aday</span>
+            <strong id="statTotal">0</strong>
+          </div>
+          <div class="stat">
+            <span>Sıcak aday</span>
+            <strong id="statHot">0</strong>
+          </div>
+          <div class="stat">
+            <span>Bugün dönüş</span>
+            <strong id="statToday">0</strong>
+          </div>
+          <div class="stat">
+            <span>Ortalama skor</span>
+            <strong id="statAvg">0</strong>
+          </div>
+        </div>
+
+        <div class="wide-split">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Süreç</h2>
+                <small id="pipelineSummary">0 aktif kayıt</small>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div id="pipeline" class="pipeline"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Kaynak performansı</h2>
+                <small>Başvuru kanalına göre dağılım</small>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div id="sourceChart" class="mini-chart"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="leads" class="view">
+        <div class="split">
+          <form id="leadForm" class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Yeni aday</h2>
+                <small>Akıllı skor ve takip planı otomatik oluşur</small>
+              </div>
+            </div>
+            <div class="panel-body form-grid">
+              <label>
+                Ad soyad / şirket
+                <input id="name" required placeholder="Örn. Ahmet Yılmaz">
+              </label>
+              <label>
+                Telefon
+                <input id="phone" placeholder="+90 ...">
+              </label>
+              <label>
+                E-posta
+                <input id="email" type="email" placeholder="ornek@firma.com">
+              </label>
+              <label>
+                Müşteri tipi
+                <select id="clientType">
+                  <option>Kurumsal</option>
+                  <option>Bireysel</option>
+                </select>
+              </label>
+              <label>
+                Talep konusu
+                <select id="topic"></select>
+              </label>
+              <label>
+                Kaynak
+                <select id="source"></select>
+              </label>
+              <label>
+                Aciliyet
+                <select id="urgency">
+                  <option value="today">Bugün</option>
+                  <option value="week">Bu hafta</option>
+                  <option value="month">Bu ay</option>
+                  <option value="info">Bilgi alma</option>
+                </select>
+              </label>
+              <label>
+                Kapsam
+                <select id="scope">
+                  <option>Devam eden dava / icra</option>
+                  <option>Önleyici danışmanlık</option>
+                  <option>Sözleşme / belge inceleme</option>
+                  <option>Tek seferlik görüşme</option>
+                  <option>Belirsiz</option>
+                </select>
+              </label>
+              <label class="full">
+                Not
+                <textarea id="notes" placeholder="Talebin kısa özeti"></textarea>
+              </label>
+              <label class="checkline full">
+                <input id="consent" type="checkbox" checked>
+                <span>İletişim için açık rıza / meşru iletişim gerekçesi kayda alındı.</span>
+              </label>
+              <div class="row full">
+                <button class="primary" type="submit">Aday ekle</button>
+                <button type="reset">Formu temizle</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Aday listesi</h2>
+                <small id="listSummary">0 kayıt</small>
+              </div>
+              <div class="toolbar">
+                <input id="searchInput" placeholder="Ara">
+                <select id="statusFilter">
+                  <option value="all">Tüm durumlar</option>
+                </select>
+                <select id="heatFilter">
+                  <option value="all">Tüm skorlar</option>
+                  <option value="hot">Sıcak</option>
+                  <option value="warm">Takip</option>
+                  <option value="cold">Eksik bilgi</option>
+                </select>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div id="leadList" class="lead-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="followup" class="view">
+        <div id="detailArea" class="detail-grid"></div>
+      </section>
+
+      <section id="content" class="view">
+        <div class="wide-split">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>İçerik fikirleri</h2>
+                <small>Bilgilendirici ve mevzuata duyarlı konu havuzu</small>
+              </div>
+              <div class="toolbar">
+                <select id="contentTopic"></select>
+                <select id="audience">
+                  <option>Kurumsal</option>
+                  <option>Bireysel</option>
+                </select>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div id="ideaList" class="idea-list"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Kampanya özeti</h2>
+                <small>Haftalık yayın akışı</small>
+              </div>
+              <button id="copyPlanBtn">Metni kopyala</button>
+            </div>
+            <div class="panel-body">
+              <div id="campaignPlan" class="message-box"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="rules" class="view">
+        <div class="settings-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Skor kuralları</h3>
+            </div>
+            <div class="panel-body stack">
+              <div class="note">Acil ve net talep, tam iletişim bilgisi, kurumsal kapsam ve güvenilir kaynak skoru yükseltir.</div>
+              <div class="note">Eksik iletişim, belirsiz konu ve rıza kaydı bulunmaması adayı takip önceliğinde aşağı çeker.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Uyum notları</h3>
+            </div>
+            <div class="panel-body stack">
+              <div class="note">Mesajlar hukuki sonuç vaadi içermez; yalnızca ön görüşme ve bilgi tamamlama amacı taşır.</div>
+              <div class="note">Toplu iletişimde KVKK, açık rıza ve meslek kuralları ayrıca kontrol edilmelidir.</div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Sonraki bağlantılar</h3>
+            </div>
+            <div class="panel-body stack">
+              <div class="note">Gerçek yapay zeka API bağlantısı için sunucu tarafında güvenli anahtar yönetimi eklenmelidir.</div>
+              <div class="note">Google Sheets, CRM veya WhatsApp entegrasyonu için ayrı izin ve bağlantı kurulabilir.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "leadMerkezi.v1";
+    const OFFICE = {
+      name: "Av. İbrahim Halil Yıldız",
+      phone: "0533 652 90 75",
+      email: "av.ibrahimhalilyildiz@hotmail.com",
+      address: "Lise 1. Sok. M. Güneş Apt. No: 1 Yenişehir / Diyarbakır",
+      mapUrl: "https://www.google.com/maps/search/?api=1&query=Lise%201.%20Sok.%20M.%20G%C3%BCne%C5%9F%20Apt.%20No%3A%201%20Yeni%C5%9Fehir%20Diyarbak%C4%B1r"
+    };
+    const statuses = ["Yeni", "Ön görüşme", "Teklif", "Takip", "Kazanıldı", "Uygun değil"];
+    const topics = [
+      "Kamulaştırma davaları",
+      "Şirket ve ticaret hukuku",
+      "Sözleşme inceleme",
+      "İcra ve alacak takibi",
+      "İş hukuku",
+      "Gayrimenkul / kira",
+      "Ceza hukuku",
+      "Aile hukuku",
+      "Miras hukuku",
+      "KVKK ve uyum",
+      "Diğer"
+    ];
+    const sources = ["Web sitesi", "Google", "LinkedIn", "Tavsiye", "WhatsApp", "Mevcut müvekkil", "Diğer"];
+
+    const defaultLeads = [
+      {
+        id: "demo-1",
+        name: "Arden Lojistik A.Ş.",
+        phone: "+90 532 000 00 00",
+        email: "yonetim@ardenlojistik.com",
+        clientType: "Kurumsal",
+        topic: "Sözleşme inceleme",
+        source: "LinkedIn",
+        urgency: "week",
+        scope: "Sözleşme / belge inceleme",
+        notes: "Yeni tedarik sözleşmesi için risk analizi ve revizyon talebi.",
+        consent: true,
+        status: "Ön görüşme",
+        createdAt: new Date(Date.now() - 86400000 * 2).toISOString()
+      },
+      {
+        id: "demo-2",
+        name: "Mehmet Kaya",
+        phone: "+90 555 111 22 33",
+        email: "",
+        clientType: "Bireysel",
+        topic: "İcra ve alacak takibi",
+        source: "Google",
+        urgency: "today",
+        scope: "Devam eden dava / icra",
+        notes: "Vadesi geçmiş senet ve borçluya ulaşılamaması.",
+        consent: true,
+        status: "Yeni",
+        createdAt: new Date(Date.now() - 86400000).toISOString()
+      },
+      {
+        id: "demo-3",
+        name: "Selin Demir",
+        phone: "",
+        email: "selin@example.com",
+        clientType: "Bireysel",
+        topic: "Gayrimenkul / kira",
+        source: "Web sitesi",
+        urgency: "info",
+        scope: "Belirsiz",
+        notes: "Kiracı tahliye süreci hakkında genel bilgi istedi.",
+        consent: false,
+        status: "Takip",
+        createdAt: new Date().toISOString()
+      }
+    ];
+
+    let state = loadState();
+    let selectedId = state.leads[0] ? state.leads[0].id : null;
+
+    const els = {
+      tabs: document.querySelectorAll(".tab"),
+      views: document.querySelectorAll(".view"),
+      leadForm: document.getElementById("leadForm"),
+      topic: document.getElementById("topic"),
+      source: document.getElementById("source"),
+      statusFilter: document.getElementById("statusFilter"),
+      heatFilter: document.getElementById("heatFilter"),
+      searchInput: document.getElementById("searchInput"),
+      leadList: document.getElementById("leadList"),
+      listSummary: document.getElementById("listSummary"),
+      detailArea: document.getElementById("detailArea"),
+      pipeline: document.getElementById("pipeline"),
+      pipelineSummary: document.getElementById("pipelineSummary"),
+      sourceChart: document.getElementById("sourceChart"),
+      contentTopic: document.getElementById("contentTopic"),
+      audience: document.getElementById("audience"),
+      ideaList: document.getElementById("ideaList"),
+      campaignPlan: document.getElementById("campaignPlan"),
+      toast: document.getElementById("toast"),
+      statTotal: document.getElementById("statTotal"),
+      statHot: document.getElementById("statHot"),
+      statToday: document.getElementById("statToday"),
+      statAvg: document.getElementById("statAvg")
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { leads: defaultLeads };
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.leads)) return { leads: defaultLeads };
+        return parsed;
+      } catch {
+        return { leads: defaultLeads };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function uid() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return "lead-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+    }
+
+    function escapeHtml(value) {
+      return String(value || "").replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    function formatDate(value) {
+      return new Intl.DateTimeFormat("tr-TR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric"
+      }).format(new Date(value));
+    }
+
+    function scoreLead(lead) {
+      let score = 28;
+      const flags = [];
+
+      if (lead.phone) score += 10;
+      if (lead.email) score += 8;
+      if (!lead.phone && !lead.email) flags.push("İletişim eksik");
+      if (lead.clientType === "Kurumsal") score += 10;
+      if (lead.source === "Tavsiye" || lead.source === "Mevcut müvekkil") score += 12;
+      if (lead.source === "Google" || lead.source === "Web sitesi") score += 7;
+      if (lead.urgency === "today") score += 18;
+      if (lead.urgency === "week") score += 12;
+      if (lead.urgency === "month") score += 5;
+      if (lead.scope.includes("Devam eden") || lead.scope.includes("Sözleşme")) score += 10;
+      if (lead.scope === "Belirsiz") score -= 8;
+      if (lead.notes && lead.notes.length > 35) score += 8;
+      if (!lead.consent) {
+        score -= 18;
+        flags.push("Rıza kontrolü");
+      }
+      if (lead.topic === "Diğer") score -= 4;
+      if (["Kamulaştırma davaları", "Şirket ve ticaret hukuku", "KVKK ve uyum", "İş hukuku"].includes(lead.topic)) score += 5;
+
+      score = Math.max(0, Math.min(100, score));
+      const heat = score >= 75 ? "hot" : score >= 52 ? "warm" : "cold";
+      const label = score >= 75 ? "Sıcak" : score >= 52 ? "Takip" : "Eksik bilgi";
+      return { score, heat, label, flags };
+    }
+
+    function nextAction(lead) {
+      const { heat, flags } = scoreLead(lead);
+      if (flags.includes("Rıza kontrolü")) return "Önce iletişim izni ve kayıt gerekçesi netleştirilsin.";
+      if (heat === "hot") return "Aynı gün ön görüşme planlansın.";
+      if (heat === "warm") return "Eksik bilgiler tamamlanıp 48 saat içinde dönüş yapılsın.";
+      return "Kısa bilgi formu gönderilsin ve uygunluk yeniden değerlendirilsin.";
+    }
+
+    function intakeQuestions(topic) {
+      const common = [
+        "Talebiniz hangi olay veya belge nedeniyle ortaya çıktı?",
+        "Süre, tebligat veya duruşma gibi yakın tarihli bir işlem var mı?",
+        "Elinizdeki belgeler ve önceki yazışmalar nelerdir?"
+      ];
+      const map = {
+        "Kamulaştırma davaları": ["Kamulaştırma tebligatı veya idare yazısı hangi tarihte geldi?", "Taşınmazın ada/parsel ve tapu bilgileri mevcut mu?", "Teklif edilen bedel ve emsal değer bilgileri var mı?"],
+        "Şirket ve ticaret hukuku": ["Şirket türü, ortaklık yapısı ve karar merci kimdir?", "Uyuşmazlık ortaklar, müşteri, tedarikçi veya kamu kurumu ile mi?"],
+        "Sözleşme inceleme": ["Sözleşme taslak mı, imzalı mı?", "En kritik ticari risk veya çekince hangi maddede?"],
+        "İcra ve alacak takibi": ["Alacağı ispatlayan belge türü nedir?", "Borçlu kişi/şirket bilgileri ve malvarlığına dair veri var mı?"],
+        "İş hukuku": ["İşçi/işveren tarafı hangisi?", "Fesih, ücret, mobbing veya işe iade başlığı mı öne çıkıyor?"],
+        "Gayrimenkul / kira": ["Taşınmaz türü ve sözleşme tarihi nedir?", "İhtar, ödeme, tahliye veya tespit süreci başladı mı?"],
+        "Ceza hukuku": ["Soruşturma mı kovuşturma mı?", "İfade, iddianame veya duruşma tarihi mevcut mu?"],
+        "Aile hukuku": ["Anlaşmalı mı çekişmeli mi?", "Çocuk, mal rejimi veya tedbir talebi var mı?"],
+        "Miras hukuku": ["Mirasçılık belgesi veya tereke bilgisi mevcut mu?", "Vasiyet, saklı pay veya ortaklığın giderilmesi başlığı var mı?"],
+        "KVKK ve uyum": ["Veri işleme envanteri hazır mı?", "İhlal bildirimi, açık rıza veya aydınlatma metni ihtiyacı mı var?"],
+        "Diğer": ["Konu hangi hukuk alanına daha yakın?", "Beklenen sonuç ve aciliyet nedir?"]
+      };
+      return [...(map[topic] || map["Diğer"]), ...common].slice(0, 5);
+    }
+
+    function followupMessage(lead) {
+      const action = nextAction(lead);
+      const topic = lead.topic.toLocaleLowerCase("tr-TR");
+      return [
+        `Merhaba ${lead.name},`,
+        "",
+        `${topic} konulu başvurunuzu aldık. Sağlıklı bir ön değerlendirme yapabilmemiz için kısa bir görüşme planlayabiliriz.`,
+        "",
+        `İlk aşamada hedefimiz; olayın özetini, eldeki belgeleri ve varsa süreleri netleştirmek olacaktır. ${action}`,
+        "",
+        "Paylaşacağınız bilgiler mesleki gizlilik kapsamında ele alınır. Bu mesaj hukuki sonuç taahhüdü içermez; değerlendirme için randevu ve bilgi tamamlama amacı taşır.",
+        "",
+        "Uygun olduğunuz saat aralığını iletebilir misiniz?",
+        "",
+        OFFICE.name,
+        `Tel: ${OFFICE.phone}`,
+        `E-posta: ${OFFICE.email}`,
+        `Adres: ${OFFICE.address}`,
+        `Konum: ${OFFICE.mapUrl}`
+      ].join("\n");
+    }
+
+    function renderAll() {
+      renderStats();
+      renderLeadList();
+      renderPipeline();
+      renderDetail();
+      renderContent();
+    }
+
+    function renderStats() {
+      const scored = state.leads.map(scoreLead);
+      const total = state.leads.length;
+      const hot = scored.filter((item) => item.heat === "hot").length;
+      const today = state.leads.filter((lead) => lead.urgency === "today" && !["Kazanıldı", "Uygun değil"].includes(lead.status)).length;
+      const avg = total ? Math.round(scored.reduce((sum, item) => sum + item.score, 0) / total) : 0;
+      els.statTotal.textContent = total;
+      els.statHot.textContent = hot;
+      els.statToday.textContent = today;
+      els.statAvg.textContent = avg;
+    }
+
+    function filteredLeads() {
+      const q = els.searchInput.value.trim().toLocaleLowerCase("tr-TR");
+      const status = els.statusFilter.value;
+      const heat = els.heatFilter.value;
+      return state.leads
+        .map((lead) => ({ ...lead, scoring: scoreLead(lead) }))
+        .filter((lead) => status === "all" || lead.status === status)
+        .filter((lead) => heat === "all" || lead.scoring.heat === heat)
+        .filter((lead) => {
+          if (!q) return true;
+          return [lead.name, lead.phone, lead.email, lead.topic, lead.source, lead.notes]
+            .some((value) => String(value || "").toLocaleLowerCase("tr-TR").includes(q));
+        })
+        .sort((a, b) => b.scoring.score - a.scoring.score || new Date(b.createdAt) - new Date(a.createdAt));
+    }
+
+    function renderLeadList() {
+      const rows = filteredLeads();
+      els.listSummary.textContent = `${rows.length} kayıt`;
+      if (!rows.length) {
+        els.leadList.innerHTML = `<div class="empty">Kayıt bulunamadı.</div>`;
+        return;
+      }
+      els.leadList.innerHTML = rows.map((lead) => `
+        <div class="lead-row ${lead.id === selectedId ? "selected" : ""}" data-id="${lead.id}">
+          <div class="lead-main">
+            <strong>${escapeHtml(lead.name)}</strong>
+            <span>${escapeHtml(lead.topic)} · ${escapeHtml(lead.source)}</span>
+          </div>
+          <span class="score ${lead.scoring.heat}">${lead.scoring.score}</span>
+          <span class="badge ${lead.scoring.heat}">${lead.scoring.label}</span>
+          <span class="badge blue">${escapeHtml(lead.status)}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderPipeline() {
+      const activeCount = state.leads.filter((lead) => !["Kazanıldı", "Uygun değil"].includes(lead.status)).length;
+      els.pipelineSummary.textContent = `${activeCount} aktif kayıt`;
+      els.pipeline.innerHTML = statuses.map((status) => {
+        const items = state.leads.filter((lead) => lead.status === status);
+        return `
+          <div class="pipe-col">
+            <div class="pipe-head">${status} (${items.length})</div>
+            ${items.map((lead) => {
+              const scoring = scoreLead(lead);
+              return `<div class="pipe-item" data-id="${lead.id}">
+                <strong>${escapeHtml(lead.name)}</strong>
+                <span>${scoring.score} puan · ${escapeHtml(lead.topic)}</span>
+              </div>`;
+            }).join("")}
+          </div>
+        `;
+      }).join("");
+
+      const counts = sources.map((source) => ({
+        source,
+        count: state.leads.filter((lead) => lead.source === source).length
+      })).filter((item) => item.count > 0);
+      const max = Math.max(1, ...counts.map((item) => item.count));
+      els.sourceChart.innerHTML = counts.length ? counts.map((item) => `
+        <div class="bar-row">
+          <span>${escapeHtml(item.source)}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${(item.count / max) * 100}%"></div></div>
+          <strong>${item.count}</strong>
+        </div>
+      `).join("") : `<div class="empty">Kaynak verisi yok.</div>`;
+    }
+
+    function renderDetail() {
+      const lead = state.leads.find((item) => item.id === selectedId) || state.leads[0];
+      if (!lead) {
+        els.detailArea.innerHTML = `<div class="panel"><div class="empty">Seçili aday yok.</div></div>`;
+        return;
+      }
+      selectedId = lead.id;
+      const scoring = scoreLead(lead);
+      els.detailArea.innerHTML = `
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>${escapeHtml(lead.name)}</h2>
+              <small>${escapeHtml(lead.topic)} · ${formatDate(lead.createdAt)}</small>
+            </div>
+            <span class="score ${scoring.heat}">${scoring.score}</span>
+          </div>
+          <div class="panel-body stack">
+            <div class="row">
+              <span class="badge ${scoring.heat}">${scoring.label}</span>
+              <span class="badge blue">${escapeHtml(lead.status)}</span>
+              ${scoring.flags.map((flag) => `<span class="badge risk">${escapeHtml(flag)}</span>`).join("")}
+            </div>
+            <div class="key-values">
+              <div class="kv"><span>Telefon</span><strong>${escapeHtml(lead.phone || "Yok")}</strong></div>
+              <div class="kv"><span>E-posta</span><strong>${escapeHtml(lead.email || "Yok")}</strong></div>
+              <div class="kv"><span>Tip</span><strong>${escapeHtml(lead.clientType)}</strong></div>
+              <div class="kv"><span>Kaynak</span><strong>${escapeHtml(lead.source)}</strong></div>
+              <div class="kv"><span>Aciliyet</span><strong>${urgencyText(lead.urgency)}</strong></div>
+              <div class="kv"><span>Sonraki adım</span><strong>${escapeHtml(nextAction(lead))}</strong></div>
+            </div>
+            ${renderLeadDocuments(lead)}
+            <label>
+              Durum
+              <select id="detailStatus">${statuses.map((status) => `<option ${status === lead.status ? "selected" : ""}>${status}</option>`).join("")}</select>
+            </label>
+            <div class="row">
+              <button id="copyMsgBtn">Mesajı kopyala</button>
+              <button id="deleteLeadBtn" class="danger">Kaydı sil</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Takip metni</h2>
+              <small>Seçili adaya göre hazırlandı</small>
+            </div>
+          </div>
+          <div class="panel-body stack">
+            <div id="messageText" class="message-box">${escapeHtml(followupMessage(lead))}</div>
+            <div>
+              <h3>Ön görüşme soruları</h3>
+              <ul class="question-list">
+                ${intakeQuestions(lead.topic).map((question) => `<li>${escapeHtml(question)}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("detailStatus").addEventListener("change", (event) => {
+        updateLead(lead.id, { status: event.target.value });
+        showToast("Durum güncellendi.");
+      });
+      document.getElementById("copyMsgBtn").addEventListener("click", () => copyText(followupMessage(lead), "Takip mesajı kopyalandı."));
+      document.getElementById("deleteLeadBtn").addEventListener("click", () => deleteLead(lead.id));
+    }
+
+    function urgencyText(value) {
+      return {
+        today: "Bugün",
+        week: "Bu hafta",
+        month: "Bu ay",
+        info: "Bilgi alma"
+      }[value] || value;
+    }
+
+    function formatFileSize(bytes) {
+      if (!bytes) return "0 KB";
+      if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function renderLeadDocuments(lead) {
+      const documents = Array.isArray(lead.documents) ? lead.documents.slice(0, 3) : [];
+      if (!documents.length) return "";
+      return `
+        <div>
+          <h3>Eklenen belgeler</h3>
+          <ul class="document-list">
+            ${documents.map((doc) => `<li>${escapeHtml(doc.name)}<span>${formatFileSize(doc.size)}</span></li>`).join("")}
+          </ul>
+        </div>
+      `;
+    }
+
+    function renderContent() {
+      const topic = els.contentTopic.value || topics[0];
+      const audience = els.audience.value || "Kurumsal";
+      const ideas = contentIdeas(topic, audience);
+      els.ideaList.innerHTML = ideas.map((idea) => `
+        <div class="idea">
+          <strong>${escapeHtml(idea.title)}</strong>
+          <span>${escapeHtml(idea.channel)} · ${escapeHtml(idea.goal)}</span>
+        </div>
+      `).join("");
+      els.campaignPlan.textContent = campaignPlan(topic, audience, ideas);
+    }
+
+    function contentIdeas(topic, audience) {
+      const base = {
+        "Kamulaştırma davaları": ["Kamulaştırma tebligatı geldikten sonra ilk yapılacaklar", "Bedel tespitinde emsal değer neden önemlidir?", "Acele kamulaştırma sürecinde dikkat edilecek noktalar"],
+        "Şirket ve ticaret hukuku": ["Ortaklar arası uyuşmazlıkta ilk kontrol listesi", "Şirketlerde imza yetkisi riskleri", "Tedarikçi sözleşmelerinde 5 kritik madde"],
+        "Sözleşme inceleme": ["İmzadan önce kontrol edilmesi gereken hükümler", "Cezai şart maddesi nasıl okunmalı?", "Sözleşme revizyonunda sık yapılan hatalar"],
+        "İcra ve alacak takibi": ["Alacak takibinde belge düzeni", "İcra sürecinde zaman yönetimi", "Tahsilat öncesi hukuki hazırlık"],
+        "İş hukuku": ["Fesih öncesi işveren kontrol listesi", "İşe iade sürecinde kritik tarihler", "Personel dosyasında bulunması gereken kayıtlar"],
+        "Gayrimenkul / kira": ["Kira uyuşmazlığında belge ve süre takibi", "Tahliye sürecinde ihtarların önemi", "Yeni dönem kira artışı için kontrol noktaları"],
+        "Ceza hukuku": ["İfade öncesi hazırlıkta temel başlıklar", "Ceza dosyasında delil takibi", "Duruşma tarihi yaklaşırken dosya kontrolü"],
+        "Aile hukuku": ["Boşanma sürecinde belge hazırlığı", "Anlaşmalı protokolde dikkat edilecek noktalar", "Nafaka ve velayet başlıklarında ilk değerlendirme"],
+        "Miras hukuku": ["Miras paylaşımında ilk belgeler", "Saklı pay ve tenkis davası başlıkları", "Ortaklığın giderilmesi sürecinde planlama"],
+        "KVKK ve uyum": ["Aydınlatma metninde en sık eksikler", "Veri işleme envanteri nasıl güncel tutulur?", "İhlal halinde ilk 72 saat planı"],
+        "Diğer": ["Hukuki başvurudan önce belge düzeni", "Ön görüşmede sorulacak temel sorular", "Süre ve tebligat takibinin önemi"]
+      };
+      return (base[topic] || base["Diğer"]).map((title, index) => ({
+        title: `${audience} hedef kitle: ${title}`,
+        channel: index === 0 ? "LinkedIn" : index === 1 ? "Blog" : "E-posta bülteni",
+        goal: index === 0 ? "Güven ve görünürlük" : index === 1 ? "Arama trafiği" : "Takip listesi aktivasyonu"
+      }));
+    }
+
+    function campaignPlan(topic, audience, ideas) {
+      return [
+        `Konu: ${topic}`,
+        `Hedef: ${audience}`,
+        "",
+        `Pazartesi: ${ideas[0].title}`,
+        `Çarşamba: ${ideas[1].title}`,
+        `Cuma: ${ideas[2].title}`,
+        "",
+        "CTA: Ön değerlendirme için iletişim formunu doldurun.",
+        "Uyum notu: Sonuç garantisi, abartılı vaat ve doğrudan dava kazanma iddiası kullanılmamalı."
+      ].join("\n");
+    }
+
+    function updateLead(id, patch) {
+      state.leads = state.leads.map((lead) => lead.id === id ? { ...lead, ...patch } : lead);
+      saveState();
+      renderAll();
+    }
+
+    function deleteLead(id) {
+      const lead = state.leads.find((item) => item.id === id);
+      if (!lead) return;
+      if (!confirm(`${lead.name} kaydı silinsin mi?`)) return;
+      state.leads = state.leads.filter((item) => item.id !== id);
+      selectedId = state.leads[0] ? state.leads[0].id : null;
+      saveState();
+      renderAll();
+      showToast("Kayıt silindi.");
+    }
+
+    function copyText(text, message) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(message));
+        return;
+      }
+      const area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+      showToast(message);
+    }
+
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => els.toast.classList.remove("show"), 2200);
+    }
+
+    function exportCsv() {
+      const header = ["Ad", "Telefon", "E-posta", "Tip", "Konu", "Kaynak", "Aciliyet", "Kapsam", "Durum", "Skor", "Belgeler", "Not", "Tarih"];
+      const rows = state.leads.map((lead) => {
+        const scoring = scoreLead(lead);
+        const documentNames = Array.isArray(lead.documents) ? lead.documents.slice(0, 3).map((doc) => doc.name).join(" | ") : "";
+        return [
+          lead.name,
+          lead.phone,
+          lead.email,
+          lead.clientType,
+          lead.topic,
+          lead.source,
+          urgencyText(lead.urgency),
+          lead.scope,
+          lead.status,
+          scoring.score,
+          documentNames,
+          lead.notes,
+          formatDate(lead.createdAt)
+        ];
+      });
+      const csv = [header, ...rows].map((row) => row.map((cell) => `"${String(cell || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `lead-merkezi-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV dosyası hazırlandı.");
+    }
+
+    function initOptions() {
+      els.topic.innerHTML = topics.map((topic) => `<option>${topic}</option>`).join("");
+      els.source.innerHTML = sources.map((source) => `<option>${source}</option>`).join("");
+      els.statusFilter.innerHTML += statuses.map((status) => `<option>${status}</option>`).join("");
+      els.contentTopic.innerHTML = topics.map((topic) => `<option>${topic}</option>`).join("");
+    }
+
+    function bindEvents() {
+      els.tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          els.tabs.forEach((item) => item.classList.remove("active"));
+          els.views.forEach((view) => view.classList.remove("active"));
+          tab.classList.add("active");
+          document.getElementById(tab.dataset.tab).classList.add("active");
+        });
+      });
+
+      els.leadForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const lead = {
+          id: uid(),
+          name: document.getElementById("name").value.trim(),
+          phone: document.getElementById("phone").value.trim(),
+          email: document.getElementById("email").value.trim(),
+          clientType: document.getElementById("clientType").value,
+          topic: document.getElementById("topic").value,
+          source: document.getElementById("source").value,
+          urgency: document.getElementById("urgency").value,
+          scope: document.getElementById("scope").value,
+          notes: document.getElementById("notes").value.trim(),
+          consent: document.getElementById("consent").checked,
+          status: "Yeni",
+          createdAt: new Date().toISOString()
+        };
+        state.leads.unshift(lead);
+        selectedId = lead.id;
+        saveState();
+        els.leadForm.reset();
+        document.getElementById("consent").checked = true;
+        renderAll();
+        showToast("Aday eklendi.");
+      });
+
+      [els.searchInput, els.statusFilter, els.heatFilter].forEach((input) => input.addEventListener("input", renderLeadList));
+      [els.contentTopic, els.audience].forEach((input) => input.addEventListener("change", renderContent));
+
+      document.addEventListener("click", (event) => {
+        const row = event.target.closest("[data-id]");
+        if (!row) return;
+        selectedId = row.dataset.id;
+        renderAll();
+        document.querySelector('[data-tab="followup"]').click();
+      });
+
+      document.getElementById("exportBtn").addEventListener("click", exportCsv);
+      document.getElementById("copyPlanBtn").addEventListener("click", () => copyText(els.campaignPlan.textContent, "Kampanya metni kopyalandı."));
+      document.getElementById("seedBtn").addEventListener("click", () => {
+        state.leads = defaultLeads.map((lead) => ({ ...lead, id: uid() }));
+        selectedId = state.leads[0].id;
+        saveState();
+        renderAll();
+        showToast("Örnek veri yenilendi.");
+      });
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        if (!confirm("Tüm aday kayıtları temizlensin mi?")) return;
+        state.leads = [];
+        selectedId = null;
+        saveState();
+        renderAll();
+        showToast("Kayıtlar temizlendi.");
+      });
+    }
+
+    initOptions();
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>

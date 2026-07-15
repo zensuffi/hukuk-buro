@@ -1,0 +1,13 @@
+{
+  "name": "av-ibrahim-halil-yildiz-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite --host 0.0.0.0 build",
+    "preview": "vite --host 0.0.0.0 preview"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}
