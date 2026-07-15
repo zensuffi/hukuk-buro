@@ -1088,7 +1088,6 @@
       <a href="#basvuru">Ön Başvuru</a>
       <a href="#sss">SSS</a>
       <a href="#iletisim">İletişim</a>
-      <a href="panel.html">Panel</a>
     </nav>
   </header>
 
@@ -1472,7 +1471,7 @@
           </label>
           <div class="form-actions">
             <button class="btn primary" type="submit">Başvuruyu gönder</button>
-            <a class="btn dark" href="panel.html">Lead paneli</a>
+            <a class="btn dark" href="tel:+905336529075">Telefonla ara</a>
           </div>
           <div id="formStatus" class="form-status" role="status" aria-live="polite"></div>
         </form>
@@ -1538,7 +1537,7 @@
   <footer>
     <div class="footer-inner">
       <span>© 2026 Av. İbrahim Halil Yıldız</span>
-      <span><a href="panel.html">Yönetim paneli</a></span>
+      <span><a href="mailto:av.ibrahimhalilyildiz@hotmail.com">E-posta ile iletişim</a></span>
     </div>
   </footer>
 
@@ -1665,6 +1664,12 @@
       const state = loadState();
       state.leads.unshift(lead);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function openMailDraft(subject, lines) {
+      const body = lines.filter(Boolean).join("\n");
+      const href = `mailto:av.ibrahimhalilyildiz@hotmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = href;
     }
 
     function escapeHtml(value) {
@@ -1811,6 +1816,18 @@
         createdAt: new Date().toISOString()
       });
 
+      openMailDraft("Sesli soru başvurusu", [
+        `Ad soyad: ${name}`,
+        `Telefon: ${phone}`,
+        `Konu: ${topic}`,
+        `Dil seçimi: ${langLabel}`,
+        "",
+        "Soru:",
+        text,
+        "",
+        "KVKK onayı: Evet"
+      ]);
+
       if (recognition) recognition.stop();
       voiceForm.reset();
       voiceTranscript = "";
@@ -1849,6 +1866,23 @@
         status: "Yeni",
         createdAt: new Date().toISOString()
       });
+
+      openMailDraft("Web sitesi ön başvuru", [
+        `Ad soyad: ${name}`,
+        `Telefon: ${phone}`,
+        `E-posta: ${email || "Belirtilmedi"}`,
+        `Başvuru tipi: ${clientType}`,
+        `Konu: ${topic}`,
+        `Aciliyet: ${urgency}`,
+        "",
+        "Açıklama:",
+        notes,
+        "",
+        selectedDocuments.length ? "Seçilen belgeler:" : "Seçilen belge: Yok",
+        ...selectedDocuments.map((doc) => `- ${doc.name} (${formatFileSize(doc.size)})`),
+        "",
+        "KVKK/onay: Evet"
+      ]);
 
       form.reset();
       selectedDocuments = [];
